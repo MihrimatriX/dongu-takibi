@@ -20,7 +20,7 @@ import java.io.OutputStream
 
 /** Kaydetme ekranı, yedek şifresi ve ekran perdesi. Telefonun kendi "Kaydet" ekranını açar ve yazıyı kişinin seçtiği yere yazar. */
 class DosyaModule : Module() {
-  private var perde = false
+  @Volatile private var perde = false
 
   override fun definition() = ModuleDefinition {
     Name("Dosya")
@@ -61,10 +61,13 @@ class DosyaModule : Module() {
     }
   }
 
+  /** Uygulama açılırken JS iş parçacığından da çağrılabilir; pencereye yalnız ekranın kendi iş parçacığı dokunabilir. */
   private fun perdeyiUygula() {
-    val window = appContext.currentActivity?.window ?: return
-    if (perde) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-    else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    val activity = appContext.currentActivity ?: return
+    activity.runOnUiThread {
+      if (perde) activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+      else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
   }
 
   /** Var olan bir dosyanın üstüne kaydedilirse eski yazının sonu kalmasın diye önce boşaltarak açar. */
