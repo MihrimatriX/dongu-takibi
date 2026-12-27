@@ -30,16 +30,32 @@ Tahminler kendi geçmişinin ortalamasıdır. Tıbbi tavsiye ya da korunma yönt
 | `src/platform` | Telefonla konuşan ince katman |
 | `modules/dosya` | Dosya kaydetme ve yedek şifreleme (Kotlin) |
 
-## Çalıştırma
+## Kendi bilgisayarında derleme (Windows)
 
-```sh
-npm install
-npm run check
-npm test
-npx expo run:android
+Bir kez kurulacaklar:
+
+- Node.js 24 (en az 22.13)
+- JDK 17: `winget install Microsoft.OpenJDK.17` (`JAVA_HOME` değerini kendisi ayarlar)
+- Android Studio, kurulumda **Standard** seçilir ve lisanslar kabul edilir. **Settings > Languages & Frameworks > Android SDK** içinde **Android SDK Platform 37.0** işaretli olmalı.
+
+Telefonda **USB hata ayıklama** açılır, telefon kabloyla bağlanır. Sonra yeni bir PowerShell penceresinde:
+
+```powershell
+cd C:\
+git clone https://github.com/MihrimatriX/dongu-takibi.git dongu
+cd dongu
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+npm ci
+npx expo run:android --variant release
 ```
 
-Widget, dosyaya kaydetme ve şifreli yedek kendi yerel kodunu kullanır, bu yüzden Expo Go içinde görünmez. `INTERNET` izni kapalı olduğu için geliştirme sürümü Metro'ya bağlanamaz: geliştirirken `app.json` içindeki `blockedPermissions` listesinden `android.permission.INTERNET` satırını geçici olarak çıkar.
+Uygulama telefona kurulup açılır. Dosyanın kendisi `android\app\build\outputs\apk\release` klasöründedir.
+
+- Klasör yolu kısa kalsın (`C:\dongu` gibi). Uzun yolda Windows'un 260 karakter sınırı derlemeyi durdurur.
+- `--variant release` gereklidir. `INTERNET` izni kapalı olduğu için geliştirme sürümü Metro'ya bağlanamaz. Kod geliştirirken `app.json` içindeki `blockedPermissions` listesinden `android.permission.INTERNET` satırını geçici olarak çıkar.
+- Widget, dosyaya kaydetme ve şifreli yedek kendi yerel kodunu kullanır, bu yüzden Expo Go içinde görünmez.
+
+Kod denetimleri: `npm run check` ve `npm test`.
 
 ## Kurulabilir dosya
 
