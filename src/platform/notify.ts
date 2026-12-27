@@ -1,0 +1,75 @@
+import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
+import type { Reminder } from '../core/reminders';
+
+const CHANNEL = 'hatirlatma';
+const PREFIX = 'hatirlat-';
+/** iOS en çok 64 bekleyen bildirim tutar. */
+export const REMINDER_LIMIT = Platform.OS === 'ios' ? 60 : 200;
+
+/* Uygulama açıkken de bildirim görünsün. */
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+});
+
+const channel = () =>
+  Platform.OS === 'android'
+    ? Notifications.setNotificationChannelAsync(CHANNEL, { name: 'Hatırlatmalar', importance: Notifications.AndroidImportance.DEFAULT, lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE })
+    : Promise.resolve(null);
+
+export const remindersAllowed = () => Notifications.getPermissionsAsync().then((p) => p.granted, () => false);
+
+/** İzin yoksa ister. "blocked": telefon artık sormuyor, ayarlardan açılmalı. */
+export async function allowReminders(): Promise<'ok' | 'no' | 'blocked'> {
+  try {
+    /* Android 13 ve sonrası izni ancak bir kanal varken sorar. */
+    await channel();
+    const now = await Notifications.getPermissionsAsync();
+    if (now.granted) return 'ok';
+    if (!now.canAskAgain) return 'blocked';
+    const next = await Notifications.requestPermissionsAsync();
+    return next.granted ? 'ok' : next.canAskAgain ? 'no' : 'blocked';
+  } catch {
+    return 'blocked';
+  }
+}
+
+const keyOf = (r: Reminder) => `${PREFIX}${r.at.getTime()}-${r.title}-${r.body}`;
+
+/**
+ * Telefon uygulamayı zorla durdurunca (ayarlardan ya da pil koruması) kurulu alarmları siler, ama
+ * kayıtlı listede hâlâ dururlar. Bu yüzden uygulama her baştan başladığında hepsi bir kez yeniden kurulur.
+ */
+let started = false;
+
+async function sync(list: Reminder[]) {
+  const old = await Notifications.getAllScheduledNotificationsAsync();
+  const mine = new Set(old.map((x) => x.identifier).filter((x) => x.startsWith(PREFIX)));
+  const want = new Map(list.map((r) => [keyOf(r), r]));
+  /* Yalnız farkı uygular: değişmeyen hatırlatmaya dokunulmaz, yarıda kesilirse de çoğu yerinde kalır. */
+  for (const id of mine) if (!want.has(id)) await Notifications.cancelScheduledNotificationAsync(id);
+  if (!want.size || !(await remindersAllowed())) return;
+  await channel();
+  for (const [identifier, r] of want) {
+    if (started && mine.has(identifier)) continue;
+    await Notifications.scheduleNotificationAsync({
+      identifier,
+      content: { title: r.title, body: r.body },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: CHANNEL },
+    });
+  }
+  started = true;
+}
+
+let queue: Promise<void> = Promise.resolve();
+/** Bekleyen hatırlatmaları listeyle aynı hale getirir. Çağrılar sıraya girer. */
+export const syncReminders = (list: Reminder[]) =>
+  (queue = queue.then(() => sync(list)).catch((e: unknown) => console.warn('Hatırlatmalar kurulamadı', e)));
+
+/** Bildirimin nasıl görüneceğini hemen gösterir. */
+export async function showSample(title: string, body: string) {
+  await channel();
+  await Notifications.scheduleNotificationAsync({ content: { title, body }, trigger: Platform.OS === 'android' ? { channelId: CHANNEL } : null });
+}
+/** Uygulama açılınca eski bildirimler kalksın. */
+export const clearShown = () => void Notifications.dismissAllNotificationsAsync().catch(() => undefined);

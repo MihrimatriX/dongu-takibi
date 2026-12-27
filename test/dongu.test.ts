@@ -1,0 +1,108 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as A from '../src/core/actions';
+import { hasShares, heatOf, oddness, shareByPhase, topInPhase, trackerReport } from '../src/core/analysis';
+import { createCalc } from '../src/core/calc';
+import { comingUp } from '../src/core/cycle';
+import { demoData } from '../src/core/demo';
+import { emptyPlan } from '../src/core/lists';
+import { RING, ringSvg } from '../src/core/ring';
+import { T, withCycles } from './ortak';
+
+const empty = () => ({ plan: emptyPlan(), log: {} });
+test('örnek kayıt: 6 gün kaldı, ±1 gün', () => {
+  const c = createCalc(demoData(T), T);
+  assert.equal(c.cycle.day, 23);
+  assert.deepEqual([c.cycle.next?.left, c.cycle.next?.margin, c.cycle.next?.rough], [6, 1, false]);
+  assert.deepEqual([c.summary.big, c.summary.unit], ['6', 'gün kaldı']);
+});
+test('kayıtsız açılış hiçbir hesapta takılmaz', () => {
+  const c = createCalc(empty(), T);
+  assert.equal(c.cycle.last, null);
+  assert.equal(c.cycle.next, null);
+  assert.equal(c.expected().size + c.fertile().days.size + c.patterns().length, 0);
+  assert.equal(c.phase(), null);
+  assert.equal(c.ring().dots.length, 28);
+  assert.equal(heatOf(c.cycle, c.data), null);
+  assert.equal(hasShares(c.cycle, c.data.log), false);
+});
+test('anormal döngü katılınca aralık genişler, çıkınca daralır', () => {
+  const d = demoData(T);
+  const wide = createCalc(A.toggleOut(d, d.plan.haric[0]!), T).cycle;
+  assert.ok(wide.next!.margin >= 4);
+  assert.ok(Math.abs(oddness(wide, 41)) > 7);
+  assert.equal(createCalc(A.toggleOut(A.toggleOut(d, d.plan.haric[0]!), d.plan.haric[0]!), T).cycle.next!.margin, 1);
+});
+test('üç döngüden önce tahmin yok; söylenen uzunlukla kaba tahmin var', () => {
+  assert.equal(createCalc(withCycles([28, 28], 10), T).cycle.next, null);
+  const d = withCycles([28, 28], 10);
+  d.plan.tipik = 28;
+  assert.deepEqual([createCalc(d, T).cycle.next?.rough, createCalc(d, T).cycle.next?.margin], [true, 3]);
+  assert.equal(createCalc(withCycles([28, 28, 28], 10), T).cycle.next?.left, 18);
+});
+test('aralığın içinde, sonrasında ve uzun arada doğru söz', () => {
+  const say = (ago: number) => createCalc(withCycles([28, 28, 28], ago), T).summary;
+  assert.equal(say(27).big, 'Bugünlerde');
+  assert.deepEqual([say(32).big, say(32).unit], ['3', 'gün geçti']);
+  assert.equal(say(120).big, 'Ara verildi');
+  assert.equal(createCalc(withCycles([28, 28, 28], 120), T).ring().dots.length, 28);
+});
+test('leke regl sayılmaz; bir gün ara aynı regldir, iki gün ara ayrıdır', () => {
+  const d = withCycles([28, 28, 28], 10);
+  assert.equal(createCalc(A.setAsk(d, T, 'f', 's'), T).cycle.day, 11);
+  const gap = A.setDay(withCycles([], 4, 2), T - 1, { f: 1 });
+  assert.equal(createCalc(gap, T).cycle.periods.length, 1);
+  assert.equal(createCalc(A.setDay(withCycles([], 5, 2), T - 1, { f: 1 }), T).cycle.periods.length, 2);
+});
+test('regl başladı: bugün ilk gün olur, önceki döngü tamamlanır', () => {
+  const c = createCalc(A.startPeriod(demoData(T), T), T).cycle;
+  assert.deepEqual([c.day, c.bleeding, c.rounds.at(-1)?.len], [1, true, 22]);
+});
+test('takvimde hızlı işaretleme açılır kapanır, dolu günün öteki kayıtlarını korur', () => {
+  const d = A.toggleBleed(A.setAsk(empty(), T, 'p', 0), T);
+  assert.deepEqual(d.log[T], { p: 0, f: 2 });
+  assert.deepEqual(A.toggleBleed(d, T).log[T], { p: 0 });
+  assert.deepEqual(A.toggleBleed(A.toggleBleed(empty(), T), T).log, {});
+});
+test('evreler döngüyü boşluksuz böler; çok kısa döngüde ve hormonda gösterilmez', () => {
+  const c = createCalc(withCycles([28, 28, 28], 10), T);
+  const p = c.phase()!;
+  p.spans.slice(1).forEach((s, i) => assert.equal(s.from, p.spans[i]!.to + 1));
+  assert.equal(p.spans.at(-1)!.to + 1, c.cycle.next!.day);
+  assert.equal(createCalc(withCycles([18, 18, 18], 8), T).phase(), null);
+  const h = withCycles([28, 28, 28], 10);
+  assert.equal(createCalc(A.setSettings(h, { hormon: true, dogurgan: true }), T).phase(), null);
+  assert.equal(createCalc(A.setSettings(h, { hormon: true, dogurgan: true }), T).fertile().ranges.length, 0);
+});
+test('tekrar edenler önümüzdeki günlere düşer', () => {
+  const c = createCalc(demoData(T), T);
+  const near = comingUp(c.patterns(), T);
+  assert.ok(near.length >= 2);
+  assert.ok(near.every((x) => x.n >= T && x.n <= T + 10));
+  assert.ok(near.flatMap((x) => x.names).includes('Tatlı isteği'));
+});
+test('analiz: evre payları, gün gün sıklık, kendi takibi', () => {
+  const c = createCalc(demoData(T), T);
+  const s = shareByPhase(c.cycle, c.data.log, 'p');
+  assert.ok(s.regl.hit > s.folik.hit);
+  const h = heatOf(c.cycle, c.data)!;
+  assert.ok(h.rows.every((r) => r.cells.length === h.days && r.cells.every((x) => x >= 0 && x <= 1)));
+  assert.ok(topInPhase(c.cycle, c.data.log, 'regl').length > 0);
+  const r = trackerReport(c.data.log, c.data.plan.takip[0]!, T)!;
+  assert.ok(r.avg >= 4 && r.avg <= 8 && r.days.length === 30 && r.before !== null);
+});
+test('halka: noktalar karenin içinde, tek bir bugün var', () => {
+  for (const d of [demoData(T), demoData(T, true), withCycles([28, 28, 28], 35), withCycles([60, 60, 60], 3)]) {
+    const ring = createCalc(A.setSettings(d, { dogurgan: true }), T).ring();
+    assert.equal(ring.dots.filter((x) => x.today).length, 1);
+    assert.ok(ring.dots.every((x) => x.x - x.r > 0 && x.x + x.r < RING && x.y - x.r > 0 && x.y + x.r < RING));
+    assert.doesNotMatch(ringSvg(ring, { acc: '#111', mid: '#222', card: '#333', ink: '#444' }, 300), /undefined|NaN/);
+  }
+});
+test('yılın her günü hesap yapılır', () => {
+  for (let i = 0; i < 366; i++) {
+    const c = createCalc(demoData(T + i), T + i);
+    assert.equal(c.cycle.next?.left, 6);
+    assert.doesNotMatch(c.summary.note, /undefined|NaN/);
+  }
+});

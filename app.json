@@ -1,0 +1,214 @@
+{
+  "expo": {
+    "name": "Döngü takibi",
+    "slug": "dongutakibi",
+    "scheme": "dongutakibi",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#ffffff",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.dongutakibi"
+    },
+    "android": {
+      "package": "app.dongutakibi",
+      "versionCode": 1,
+      "allowBackup": false,
+      "softwareKeyboardLayoutMode": "resize",
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.USE_EXACT_ALARM"
+      ],
+      "blockedPermissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "com.google.android.c2dm.permission.RECEIVE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.DETECT_SCREEN_CAPTURE"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#8c3552",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-font",
+      [
+        "@react-native-community/datetimepicker",
+        {
+          "android": {
+            "timePicker": {
+              "background": {
+                "light": "#ffffff",
+                "dark": "#201b1d"
+              },
+              "headerBackground": {
+                "light": "#271f22",
+                "dark": "#3a3235"
+              },
+              "numbersBackgroundColor": {
+                "light": "#f4f2f3",
+                "dark": "#2a2427"
+              },
+              "numbersTextColor": {
+                "light": "#271f22",
+                "dark": "#efe8ea"
+              },
+              "numbersInnerTextColor": {
+                "light": "#6a5e62",
+                "dark": "#b3a6aa"
+              },
+              "numbersSelectorColor": {
+                "light": "#b5a9ad",
+                "dark": "#645a5e"
+              }
+            },
+            "datePicker": {
+              "colorAccent": {
+                "light": "#271f22",
+                "dark": "#645a5e"
+              },
+              "colorControlActivated": {
+                "light": "#271f22",
+                "dark": "#645a5e"
+              },
+              "windowBackground": {
+                "light": "#ffffff",
+                "dark": "#201b1d"
+              },
+              "textColorPrimary": {
+                "light": "#271f22",
+                "dark": "#efe8ea"
+              },
+              "textColorSecondary": {
+                "light": "#6a5e62",
+                "dark": "#b3a6aa"
+              }
+            }
+          }
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Uygulamanın kilidini yüzünle açmak için."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#181416"
+          }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification.png",
+          "color": "#8c3552",
+          "defaultChannel": "hatirlatma",
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./node_modules/@expo-google-fonts/figtree/400Regular/Figtree_400Regular.ttf",
+            "./node_modules/@expo-google-fonts/figtree/600SemiBold/Figtree_600SemiBold.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "Halka",
+              "label": "Halka",
+              "description": "Bugünün sayısı ve noktalı halka",
+              "minWidth": "110dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 2,
+              "maxResizeWidth": "300dp",
+              "maxResizeHeight": "300dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-halka.png",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "Hafta",
+              "label": "Önümüzdeki 7 gün",
+              "description": "Bugünden başlayarak yedi gün",
+              "minWidth": "250dp",
+              "minHeight": "56dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 1,
+              "maxResizeWidth": "600dp",
+              "maxResizeHeight": "220dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-hafta.png",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "Ay",
+              "label": "Bu ay",
+              "description": "İçinde bulunduğun ayın takvimi",
+              "minWidth": "180dp",
+              "minHeight": "180dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "maxResizeWidth": "600dp",
+              "maxResizeHeight": "800dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-ay.png",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "Ilac",
+              "label": "Günün hatırlatmaları",
+              "description": "Listendekileri dokunup işaretle",
+              "minWidth": "180dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 3,
+              "targetCellHeight": 2,
+              "maxResizeWidth": "600dp",
+              "maxResizeHeight": "600dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-ilac.png",
+              "updatePeriodMillis": 1800000
+            },
+            {
+              "name": "Duygu",
+              "label": "Bugün nasılsın?",
+              "description": "Beş yüzden birine dokun, kaydedilir",
+              "minWidth": "250dp",
+              "minHeight": "56dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 1,
+              "maxResizeWidth": "600dp",
+              "maxResizeHeight": "220dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-duygu.png",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ]
+    ]
+  }
+}
