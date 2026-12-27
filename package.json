@@ -45,5 +45,14 @@
     "postinstall": "patch-package"
   },
   "private": true,
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "expo": {
+    "autolinking": {
+      "android": {
+        "exclude": [
+          "expo-screen-capture"
+        ]
+      }
+    }
+  }
 }

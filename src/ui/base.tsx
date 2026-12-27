@@ -18,7 +18,7 @@ type Weight = keyof typeof FONT;
 /** Dar yerlerdeki yazılar telefonun yazı boyutuyla büyür ama düzeni bozacak kadar değil. */
 export const TIGHT = 1.25;
 /** Köşeler tek yerden: basılanlar kapsül, kutular büyük yuvarlak. Alt menüyle aynı dil. */
-export const ROUND = { press: 26, chip: 22, card: 24, box: 20, field: 16, sheet: 28 } as const;
+export const ROUND = { press: 26, chip: 24, card: 24, box: 20, field: 16, sheet: 28 } as const;
 
 type TxtProps = TextProps & { size?: number; w?: Weight; c?: Hex; mut?: boolean; line?: number; center?: boolean };
 export function Txt({ size = 17, w = 400, c, mut, line, center, style, ...rest }: TxtProps) {
@@ -56,7 +56,7 @@ type BtnProps = {
   style?: StyleProp<ViewStyle>;
   id?: string;
 };
-/** Dokunulan her şeyin ortak hali: en az 44 yükseklik, basınca hafif soluklaşma. */
+/** Dokunulan her şeyin ortak hali: en az 48 yükseklik, basınca hafif soluklaşma. */
 export function Tap({ onPress, children, label, hint, role = 'button', state, disabled, style, id }: BtnProps) {
   return (
     <Pressable
@@ -67,7 +67,7 @@ export function Tap({ onPress, children, label, hint, role = 'button', state, di
       accessibilityLabel={label}
       accessibilityHint={hint}
       accessibilityState={{ disabled: !!disabled, ...state }}
-      style={({ pressed }) => [{ minHeight: 44, justifyContent: 'center' }, style, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [{ minHeight: 48, justifyContent: 'center' }, style, pressed && { opacity: 0.6 }]}
     >
       {children}
     </Pressable>
@@ -88,7 +88,7 @@ export function Button({ title, kind = 'main', style, id, ...p }: Omit<BtnProps,
 export function IconButton({ name, fill, size = 22, style, disabled, ...p }: Omit<BtnProps, 'children'> & { name: IconName; label: string; fill?: boolean; size?: number }) {
   const t = useTheme();
   return (
-    <Tap {...p} disabled={disabled} style={[{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', backgroundColor: fill ? t.fill : undefined, opacity: disabled ? 0.3 : 1 }, style]}>
+    <Tap {...p} disabled={disabled} style={[{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', backgroundColor: fill ? t.fill : undefined, opacity: disabled ? 0.3 : 1 }, style]}>
       <Icon name={name} size={size} color={t.mut} />
     </Tap>
   );

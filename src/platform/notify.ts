@@ -34,6 +34,12 @@ export async function allowReminders(): Promise<'ok' | 'no' | 'blocked'> {
   }
 }
 
+/** Android 12 ve sonrasında tam saatinde bildirim ayrı bir izindir; yoksa telefon hatırlatmayı biraz geciktirebilir. */
+export const onTime = () =>
+  Platform.OS === 'android' ? Notifications.getExactAlarmPermissionsAsync().then((p) => p.granted, () => true) : Promise.resolve(true);
+/** Telefonun izin ekranını açar, kişi dönünce biter. */
+export const askOnTime = () => Notifications.requestExactAlarmPermissionsAsync().then((p) => p.granted, () => false);
+
 const keyOf = (r: Reminder) => `${PREFIX}${r.at.getTime()}-${r.title}-${r.body}`;
 
 /**
@@ -41,6 +47,8 @@ const keyOf = (r: Reminder) => `${PREFIX}${r.at.getTime()}-${r.title}-${r.body}`
  * kayıtlı listede hâlâ dururlar. Bu yüzden uygulama her baştan başladığında hepsi bir kez yeniden kurulur.
  */
 let started = false;
+/** Hatırlatmalar tam saatli kuruldu mu? İzin sonradan verilince hepsi bir kez daha kurulur. */
+let exact = false;
 
 async function sync(list: Reminder[]) {
   const old = await Notifications.getAllScheduledNotificationsAsync();
@@ -50,6 +58,8 @@ async function sync(list: Reminder[]) {
   for (const id of mine) if (!want.has(id)) await Notifications.cancelScheduledNotificationAsync(id);
   if (!want.size || !(await remindersAllowed())) return;
   await channel();
+  const now = await onTime();
+  if (now && !exact) started = false;
   for (const [identifier, r] of want) {
     if (started && mine.has(identifier)) continue;
     await Notifications.scheduleNotificationAsync({
@@ -59,6 +69,7 @@ async function sync(list: Reminder[]) {
     });
   }
   started = true;
+  exact = now;
 }
 
 let queue: Promise<void> = Promise.resolve();

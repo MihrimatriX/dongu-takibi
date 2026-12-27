@@ -5,10 +5,12 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.view.WindowManager
 import expo.modules.kotlin.activityresult.AppContextActivityResultContract
 import expo.modules.kotlin.activityresult.AppContextActivityResultLauncher
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.functions.Coroutine
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import kotlinx.coroutines.Dispatchers
@@ -16,8 +18,10 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.io.OutputStream
 
-/** Telefonun kendi "Kaydet" ekranını açar ve yazıyı kişinin seçtiği yere yazar. */
+/** Kaydetme ekranı, yedek şifresi ve ekran perdesi. Telefonun kendi "Kaydet" ekranını açar ve yazıyı kişinin seçtiği yere yazar. */
 class DosyaModule : Module() {
+  private var perde = false
+
   override fun definition() = ModuleDefinition {
     Name("Dosya")
 
@@ -41,6 +45,13 @@ class DosyaModule : Module() {
       }
     }
 
+    /* Son uygulamalar ekranında ve ekran görüntüsünde içerik görünmez. Ekran henüz yoksa açılınca uygulanır. */
+    AsyncFunction("perde") { acik: Boolean ->
+      perde = acik
+      perdeyiUygula()
+    }.runOnQueue(Queues.MAIN)
+    OnActivityEntersForeground { perdeyiUygula() }
+
     AsyncFunction("sifrele") Coroutine { metin: String, sifre: String, tur: Int ->
       withContext(Dispatchers.Default) { Sifre.sifrele(metin, sifre, tur) }
     }
@@ -48,6 +59,12 @@ class DosyaModule : Module() {
     AsyncFunction("coz") Coroutine { veri: String, sifre: String, tuz: String, iv: String, tur: Int ->
       withContext(Dispatchers.Default) { Sifre.coz(veri, sifre, tuz, iv, tur) }
     }
+  }
+
+  private fun perdeyiUygula() {
+    val window = appContext.currentActivity?.window ?: return
+    if (perde) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
   }
 
   /** Var olan bir dosyanın üstüne kaydedilirse eski yazının sonu kalmasın diye önce boşaltarak açar. */

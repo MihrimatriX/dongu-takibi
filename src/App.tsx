@@ -18,6 +18,7 @@ import { endDemo, getState, onLeave, onReturn, openLink, setView, tick, useStore
 import { LinkButton, Txt } from './ui/base';
 import { useAppFonts } from './ui/fonts';
 import { ThemeProvider, useTheme } from './ui/theme';
+import { Rescue } from './ui/Rescue';
 import { Fade, TabBar, useTabBarSpace, type Tab } from './ui/TabBar';
 import { Toast } from './ui/Toast';
 
@@ -159,7 +160,7 @@ export function App() {
   if (!show) return null;
   return (
     <SafeAreaProvider>
-      <ThemeProvider><Shell /></ThemeProvider>
+      <Rescue><ThemeProvider><Shell /></ThemeProvider></Rescue>
     </SafeAreaProvider>
   );
 }

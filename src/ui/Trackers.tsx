@@ -29,7 +29,7 @@ function NumberBox({ t: k, n }: { t: Tracker; n: Day }) {
         <Txt style={{ flex: 1 }} w={500}>{k.ad}</Txt>
         <Input
           value={text ?? show(value)} onChangeText={(x) => { setText(x); setBad(false); }} onBlur={save} onSubmitEditing={save} keyboardType="decimal-pad" returnKeyType="done"
-          maxLength={8} placeholder="yaz" accessibilityLabel={`${k.ad}${k.birim ? `, ${k.birim}` : ''}`} testID={`takip-${k.id}`} style={{ width: 92, minHeight: 46, textAlign: 'right' }}
+          maxLength={8} placeholder="yaz" accessibilityLabel={`${k.ad}${k.birim ? `, ${k.birim}` : ''}`} testID={`takip-${k.id}`} style={{ width: 92, minHeight: 48, textAlign: 'right' }}
         />
         {!!k.birim && <Txt mut style={{ minWidth: 34 }}>{k.birim}</Txt>}
       </View>

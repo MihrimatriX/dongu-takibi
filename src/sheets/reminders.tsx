@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { Linking, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AppState, Linking, View } from 'react-native';
 import { HIDDEN_TEXT } from '../core/lists';
 import type { Settings } from '../core/types';
-import { allowReminders, showSample } from '../platform/notify';
+import { syncNow } from '../background';
+import { allowReminders, askOnTime, onTime, remindersAllowed, showSample } from '../platform/notify';
 import { hold, openSheet, setSettings, useStore, type Sheet } from '../store';
 import { Button, Card, LinkButton, Notice, Options, RowButton, Txt } from '../ui/base';
 import { Group, Input } from '../ui/Field';
@@ -16,6 +17,38 @@ export const Blocked = () => (
     <LinkButton title="Telefonun ayarlarını aç" onPress={() => void hold(() => Linking.openSettings()).catch(() => undefined)} id="izin-ac" />
   </Notice>
 );
+
+/**
+ * Açık bir hatırlatma varken telefonun engelini söyler: bildirim izni sonradan kapanmış ya da
+ * tam saatinde bildirme izni verilmemiş olabilir. Ayarlardan dönünce yeniden bakar.
+ */
+export function PhoneLimits({ on }: { on: boolean }) {
+  const [state, setState] = useState<'ok' | 'blocked' | 'late'>('ok');
+  useEffect(() => {
+    if (!on) return setState('ok');
+    let live = true;
+    const look = async () => {
+      const next = !(await remindersAllowed()) ? 'blocked' : (await onTime()) ? 'ok' : 'late';
+      if (live) setState(next);
+    };
+    void look();
+    const sub = AppState.addEventListener('change', (x) => { if (x === 'active') void look(); });
+    return () => { live = false; sub.remove(); };
+  }, [on]);
+  if (state === 'ok') return null;
+  if (state === 'blocked') return <Blocked />;
+  const allow = async () => {
+    if (!(await hold(askOnTime))) return;
+    setState('ok');
+    void syncNow();
+  };
+  return (
+    <Notice title="Hatırlatma biraz gecikebilir.">
+      <Txt>Telefon, pili korumak için bildirimi birkaç dakika bekletebilir. Tam saatinde gelsin istersen izin ver.</Txt>
+      <LinkButton title="Tam saatinde gelsin" onPress={() => void allow()} id="tam-saat" />
+    </Notice>
+  );
+}
 
 export function RemindersSheet({ back }: { back?: Sheet }) {
   const s = useStore((x) => x.data.plan.ayar);
@@ -38,7 +71,7 @@ export function RemindersSheet({ back }: { back?: Sheet }) {
   const time = s.regl || s.uyari;
   return (
     <Panel title="Hatırlatıcılar" sub="Telefon kurar, internet gerekmez." back={back} footer={<Button title="Tamam" onPress={() => openSheet(back ?? null)} id="tamam" />}>
-      {blocked && <Blocked />}
+      {blocked ? <Blocked /> : <PhoneLimits on={s.ruh || (pregnant ? s.ran : s.regl || s.uyari)} />}
       {pregnant ? (
         <>
           <Card><RowButton first title="Randevudan bir gün önce haber ver" on={s.ran} onPress={() => void flip('ran')} id="hat-ran" /></Card>

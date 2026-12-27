@@ -4,6 +4,8 @@ import type { Reminder } from '../core/reminders';
 export const REMINDER_LIMIT = 200;
 export const remindersAllowed = async () => true;
 export const allowReminders = async (): Promise<'ok' | 'no' | 'blocked'> => 'ok';
+export const onTime = async () => true;
+export const askOnTime = async () => true;
 export const syncReminders = async (list: Reminder[]) => {
   (globalThis as { hatirlatmalar?: Reminder[] }).hatirlatmalar = list;
 };

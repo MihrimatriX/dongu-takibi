@@ -19,10 +19,10 @@
       "softwareKeyboardLayoutMode": "resize",
       "predictiveBackGestureEnabled": false,
       "permissions": [
-        "android.permission.SCHEDULE_EXACT_ALARM",
-        "android.permission.USE_EXACT_ALARM"
+        "android.permission.SCHEDULE_EXACT_ALARM"
       ],
       "blockedPermissions": [
+        "android.permission.USE_EXACT_ALARM",
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE",
         "com.google.android.c2dm.permission.RECEIVE",

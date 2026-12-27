@@ -110,7 +110,7 @@ export function Calendar() {
     : [['dolu', 'Kaydedilen'], ['beklenen', 'Tahmini'], ['belki', 'Erken ya da geç olabilir'], ...(fertile ? ([['cizgi', 'Doğurgan günler'], ['tepe', 'Tahmini yumurtlama']] as [KeyKind, string][]) : []), ['nokta', 'Kayıt var']];
   return (
     <>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
         <Txt size={32} line={38} w={700} accessibilityRole="header">Takvim</Txt>
         {!!shift && <LinkButton title="Bugüne dön" onPress={() => setMonth(0)} id="bugune-don" style={{ alignSelf: 'center' }} />}
       </View>

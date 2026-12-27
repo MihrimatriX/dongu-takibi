@@ -48,5 +48,4 @@ Widget, dosyaya kaydetme ve şifreli yedek kendi yerel kodunu kullanır, bu yüz
 Google Play'e koymadan önce:
 
 1. Kendi imza anahtarını oluştur (`eas.json` hazır).
-2. `app.json` içinden `SCHEDULE_EXACT_ALARM` ve `USE_EXACT_ALARM` izinlerini çıkar. Play bunları yalnız takvim ve çalar saat uygulamalarına veriyor, onlarsız hatırlatma birkaç dakika kayabilir.
-3. Play'in sağlık uygulaması beyanını ve gizlilik politikasını doldur.
+2. Play'in sağlık uygulaması beyanını ve gizlilik politikasını doldur.
