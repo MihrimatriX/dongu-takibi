@@ -25,7 +25,7 @@ export type Sheet = { back?: Sheet } & (
   | { kind: 'pin'; step: 'new' | 'off' | 'change' }
   | {
       kind: 'phase' | 'dangers' | 'todos' | 'pregnancy' | 'pregnancyEnd' | 'meds' | 'trackers'
-        | 'reminders' | 'lock' | 'backup' | 'restore' | 'erase' | 'doctor' | 'widgets' | 'about' | 'first';
+        | 'reminders' | 'lock' | 'backup' | 'restore' | 'erase' | 'doctor' | 'widgets' | 'about' | 'first' | 'length';
     }
 );
 

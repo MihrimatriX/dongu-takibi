@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { View } from 'react-native';
 import * as A from '../core/actions';
 import { comingUp, offsetText, PHASES } from '../core/cycle';
@@ -74,6 +74,7 @@ function CycleHero() {
       </RingView>
       <View style={{ gap: 4 }}>
         <Txt center w={600}>{s.note}</Txt>
+        {!c.next && !c.waiting && <LinkButton title="Genelde kaç gün sürdüğünü yaz" onPress={() => openSheet({ kind: 'length' })} id="sure-yaz" style={{ alignSelf: 'center' }} />}
         {!!fertile && <Txt center mut size={15}>Doğurgan günler: {fmtRange(fertile[0], fertile[1])}</Txt>}
       </View>
       {phase && (
@@ -222,7 +223,7 @@ export function Today() {
       {/* Uyarı işaretleri gizlenemez. */}
       {g && <Card><RowButton first title="Hangi durumda hemen aramalıyım?" onPress={() => openSheet({ kind: 'dangers' })} id="tehlike" /></Card>}
       <SetupCard />
-      {order.filter((k) => !off.includes(k) && !wrong.includes(k)).map((k) => <View key={k} style={{ gap: 16 }}>{CARDS[k as CardId]?.()}</View>)}
+      {order.filter((k) => !off.includes(k) && !wrong.includes(k)).map((k) => <Fragment key={k}>{CARDS[k as CardId]?.()}</Fragment>)}
     </>
   );
 }

@@ -29,5 +29,3 @@ export function Input({ style, ...p }: ComponentProps<typeof TextInput>) {
     />
   );
 }
-/** Yazılan metindeki rakamları sayıya çevirir. */
-export const digits = (s: string) => Number(s.replace(/\D/g, '')) || 0;

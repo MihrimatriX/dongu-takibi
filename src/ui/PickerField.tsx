@@ -3,6 +3,7 @@ import { Platform, View } from 'react-native';
 import { fmtFull, fmtTime, parts, today } from '../core/date';
 import type { Day } from '../core/types';
 import { Tap, Txt } from './base';
+import { Group } from './Field';
 import { useTheme } from './theme';
 
 export type PickerProps =
@@ -26,7 +27,7 @@ export function PickerField(p: PickerProps) {
       : ({ mode: 'time', value: timeOf(p.value) } as const);
   if (Platform.OS === 'ios')
     return (
-      <View style={{ minHeight: 52, justifyContent: 'center', alignItems: 'flex-start' }}>
+      <Group title={p.label}><View style={{ minHeight: 52, justifyContent: 'center', alignItems: 'flex-start' }}>
         <DateTimePicker
           {...common}
           display="compact"
@@ -36,17 +37,17 @@ export function PickerField(p: PickerProps) {
           accessibilityLabel={p.label}
           onValueChange={(_, d) => picked(d)}
         />
-      </View>
+      </View></Group>
     );
   const text = p.mode === 'date' ? fmtFull(p.value) : fmtTime(p.value);
   return (
-    <Tap
+    <Group title={p.label}><Tap
       label={`${p.label}: ${text}`}
       hint="Değiştirmek için dokun"
       onPress={() => DateTimePickerAndroid.open({ ...common, is24Hour: true, positiveButton: { label: 'Tamam', textColor: t.acc }, negativeButton: { label: 'Vazgeç', textColor: t.mut }, onValueChange: (_, d) => picked(d) })}
       style={{ minHeight: 52, borderRadius: 16, borderWidth: 1.5, borderColor: t.field, backgroundColor: t.card, paddingHorizontal: 16 }}
     >
       <Txt>{text}</Txt>
-    </Tap>
+    </Tap></Group>
   );
 }

@@ -3,6 +3,8 @@ name: APK
 on:
   push:
     branches: [main]
+    # yalnız uygulama değişince derlensin, aylık dakika boşa gitmesin
+    paths: ['src/**', 'assets/**', 'modules/**', 'patches/**', 'app.json', 'index.ts', 'package-lock.json', '.github/workflows/apk.yml']
   workflow_dispatch:
 permissions:
   contents: read

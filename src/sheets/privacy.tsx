@@ -1,3 +1,4 @@
+import app from '../../app.json';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
 import { Share, View } from 'react-native';
@@ -268,6 +269,7 @@ export function AboutSheet({ back }: { back?: Sheet }) {
       <Txt>Regl, evre ve doğurganlık tahminleri kendi geçmişinin ortalamasından hesaplanır. Korunma yöntemi olarak kullanılamaz ve teşhis koymaz.</Txt>
       <Txt w={600}>Hamilelik bilgilerinin kaynağı</Txt>
       <Txt>Kontroller ve uyarı işaretleri: Sağlık Bakanlığı Doğum Öncesi Bakım Yönetim Rehberi (2018). Haftalık gelişim: Better Health Victoria. Bebeğin hareketleri: NHS.</Txt>
+      <Txt mut size={15}>Sürüm {app.expo.version}</Txt>
     </Panel>
   );
 }

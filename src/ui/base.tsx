@@ -170,20 +170,21 @@ export function LinkButton({ title, size = 16, style, ...p }: Omit<BtnProps, 'ch
 }
 
 /** Sığdığı kadar yan yana dizilen seçenekler. İkinci dokunuş seçimi kaldırabilsin diye aç kapa düğmesi gibi okunur. */
-export function Options<T extends string | number>({ options, on, onPress, radio, id, label }: {
-  options: readonly (readonly [T, string])[]; on: (v: T) => boolean; onPress: (v: T) => void; radio?: boolean; id?: string; label?: string;
+/** `fit`: beş kısa seçenek dar telefonda da tek satıra yayılır; yazı büyütülünce yine alta iner. */
+export function Options<T extends string | number>({ options, on, onPress, radio, id, label, fit }: {
+  options: readonly (readonly [T, string])[]; on: (v: T) => boolean; onPress: (v: T) => void; radio?: boolean; id?: string; label?: string; fit?: boolean;
 }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole={radio ? 'radiogroup' : undefined} accessibilityLabel={label}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: fit ? 6 : 8 }} accessibilityRole={radio ? 'radiogroup' : undefined} accessibilityLabel={label}>
       {options.map(([v, title]) => {
         const sel = on(v);
         return (
           <Tap
             key={v} id={id && `${id}-${v}`} label={label && !radio ? `${label}: ${title}` : title} role={radio ? 'radio' : 'checkbox'} state={{ checked: sel }} onPress={() => onPress(v)}
-            style={{ borderRadius: ROUND.chip, paddingHorizontal: 16, paddingVertical: 6, backgroundColor: sel ? t.acc : t.fill }}
+            style={{ borderRadius: ROUND.chip, paddingHorizontal: fit ? 9 : 16, paddingVertical: 6, flexGrow: fit ? 1 : 0, backgroundColor: sel ? t.acc : t.fill }}
           >
-            <Txt size={16} w={500} c={sel ? t.on : t.ink}>{title}</Txt>
+            <Txt size={16} w={500} c={sel ? t.on : t.ink} center={fit}>{title}</Txt>
           </Tap>
         );
       })}

@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
-import { Keyboard, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { hideToast, useStore } from '../store';
 import { Tap, Txt } from './base';
 import { useTabBarSpace } from './TabBar';
 import { useTheme } from './theme';
 
+/** Altta, menünün üstünde durur. Pencere açıkken üste çıkar, pencerenin düğmelerini örtmez. */
 export function Toast() {
   const t = useTheme();
   const inset = useSafeAreaInsets();
@@ -21,7 +22,7 @@ export function Toast() {
   return (
     <View
       pointerEvents="box-none"
-      style={[{ position: 'absolute', left: 16, right: 16, alignItems: 'center' }, { bottom: over ? inset.bottom + 80 : space + 12 }, over && Keyboard.isVisible() && { bottom: undefined, top: inset.top + 32 }]}
+      style={[{ position: 'absolute', left: 16, right: 16, alignItems: 'center' }, over ? { top: inset.top + 8 } : { bottom: space + 12 }]}
     >
       <View
         pointerEvents={toast.undo ? 'auto' : 'none'}

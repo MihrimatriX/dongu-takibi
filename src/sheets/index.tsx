@@ -1,6 +1,6 @@
 import { useStore } from '../store';
 import { gallery } from '../platform/widget';
-import { DaySheet, FirstSheet, MoodSheet } from './day';
+import { DaySheet, FirstSheet, LengthSheet, MoodSheet } from './day';
 import { ListSheet, MedSheet, MedsSheet, PartsSheet, TrackerSheet, TrackersSheet } from './lists';
 import { PhaseSheet } from './phase';
 import { CheckupsSheet, DangersSheet, PregnancyEndSheet, PregnancySheet, TodosSheet, WeekSheet } from './pregnancy';
@@ -16,6 +16,7 @@ export function Sheets() {
     case 'day': return <DaySheet key={`g${sheet.n}`} n={sheet.n} back={back} />;
     case 'mood': return <MoodSheet key={`d${sheet.n}`} n={sheet.n} back={back} />;
     case 'first': return <FirstSheet key="ilk" />;
+    case 'length': return <LengthSheet key="sure" />;
     case 'phase': return <PhaseSheet key="evre" />;
     case 'week': return <WeekSheet key="hafta" w={sheet.w} />;
     case 'checkups': return <CheckupsSheet key={`k${sheet.n ?? ''}`} n={sheet.n} back={back} />;

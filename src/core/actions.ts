@@ -54,6 +54,19 @@ export function begin(d: Data, T: Day, first: Day, bleed: number, usual: number)
   return out;
 }
 
+export const USUAL_MIN = 15;
+export const USUAL_MAX = 90;
+/** Kişinin yazdığı genel döngü süresi; üç döngü dolana kadar tahmin buna dayanır. Boşsa kaldırır, yanlışsa açıklama döner. */
+export function usualOf(raw: string): number | string {
+  if (!raw.trim()) return 0;
+  const n = Number(raw.replace(/\D/g, '')) || 0;
+  return n < USUAL_MIN || n > USUAL_MAX ? `${USUAL_MIN} ile ${USUAL_MAX} arasında bir sayı yaz ya da boş bırak.` : n;
+}
+export const setUsual = (d: Data, raw: string): Data | string => {
+  const n = usualOf(raw);
+  return typeof n === 'string' ? n : withPlan(d, { tipik: n });
+};
+
 /* ---------- listeler ---------- */
 export const same = (a: string, b: string) => lower(a.trim()) === lower(b.trim());
 /** Listeye ad ekler; gün verildiyse o güne de işaretler. Hata varsa kayıt yerine açıklama döner. */

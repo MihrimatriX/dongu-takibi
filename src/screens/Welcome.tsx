@@ -1,21 +1,19 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import * as A from '../core/actions';
-import { digits, Group, Input } from '../ui/Field';
+import { Group, Input } from '../ui/Field';
 import { edit, openSheet, startDemo, useStore } from '../store';
 import { Button, Card, LinkButton, RowButton, Txt } from '../ui/base';
 import { PickerField } from '../ui/PickerField';
 
-const MIN = 15;
-const MAX = 90;
 export function Welcome() {
   const T = useStore((s) => s.today);
   const [first, setFirst] = useState(T - 10);
   const [len, setLen] = useState('');
   const [error, setError] = useState('');
   const go = () => {
-    const usual = len.trim() ? digits(len) : 0;
-    if (len.trim() && (usual < MIN || usual > MAX)) return setError(`${MIN} ile ${MAX} arasında bir sayı yaz ya da boş bırak.`);
+    const usual = A.usualOf(len);
+    if (typeof usual === 'string') return setError(usual);
     edit((d) => A.begin(d, T, first, A.FIRST_BLEED, usual), { say: `Kaydedildi, regl ${A.FIRST_BLEED} gün varsayıldı`, sheet: null, view: 'bugun' });
   };
   return (
@@ -27,8 +25,8 @@ export function Welcome() {
       <Card pad>
         <PickerField mode="date" label="Son reglin ne zaman başladı?" value={first} onChange={setFirst} min={T - A.FIRST_MAX} max={T} />
         <Group title="Döngün genelde kaç gün sürüyor?">
-          <Input value={len} onChangeText={(x) => { setLen(x); setError(''); }} keyboardType="number-pad" maxLength={2} placeholder="28" accessibilityLabel="Döngün genelde kaç gün sürüyor" returnKeyType="done" testID="uzunluk" />
-          <Txt mut size={15}>Bilmiyorsan boş bırak.</Txt>
+          <Input value={len} onChangeText={(x) => { setLen(x); setError(''); }} keyboardType="number-pad" maxLength={2} placeholder="Örneğin 28" accessibilityLabel="Döngün genelde kaç gün sürüyor" returnKeyType="done" testID="uzunluk" />
+          <Txt mut size={15}>Bilmiyorsan boş bırak. O zaman tahmin üç döngü kaydından sonra başlar.</Txt>
         </Group>
         {!!error && <Txt w={600} size={15} accessibilityLiveRegion="polite">{error}</Txt>}
         <Button title="Başla" onPress={go} id="basla" />

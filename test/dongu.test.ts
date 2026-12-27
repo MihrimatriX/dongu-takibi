@@ -40,6 +40,15 @@ test('üç döngüden önce tahmin yok; söylenen uzunlukla kaba tahmin var', ()
   assert.deepEqual([createCalc(d, T).cycle.next?.rough, createCalc(d, T).cycle.next?.margin], [true, 3]);
   assert.equal(createCalc(withCycles([28, 28, 28], 10), T).cycle.next?.left, 18);
 });
+test('genel süre sonradan yazılır, sınır dışı kabul edilmez, boş kaldırır', () => {
+  const d = withCycles([28], 10);
+  const set = A.setUsual(d, ' 30 ');
+  assert.ok(typeof set !== 'string' && set.plan.tipik === 30);
+  assert.equal(createCalc(set as typeof d, T).cycle.next?.left, 20);
+  assert.equal(typeof A.setUsual(d, '14'), 'string');
+  assert.equal(typeof A.setUsual(d, 'abc'), 'string');
+  assert.equal((A.setUsual(set as typeof d, '') as typeof d).plan.tipik, 0);
+});
 test('aralığın içinde, sonrasında ve uzun arada doğru söz', () => {
   const say = (ago: number) => createCalc(withCycles([28, 28, 28], ago), T).summary;
   assert.equal(say(27).big, 'Bugünlerde');

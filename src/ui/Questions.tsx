@@ -53,7 +53,7 @@ export function Questions({ n, back }: { n: Day; back?: Sheet }) {
               <LinkButton title={feelings ? 'Duyguları düzenle' : 'Ne hissettiğini ekle'} onPress={() => openSheet({ kind: 'mood', n, back })} id="duygu-ac" />
             </>
           ) : (
-            <Options id={`soru-${k}`} label={ASK[k].title} options={ASK[k].options as readonly (readonly [string | number, string])[]} on={(v) => g[k] === v} onPress={(v) => pick(n, k, v as never)} />
+            <Options id={`soru-${k}`} label={ASK[k].title} fit={ASK[k].options.length > 4} options={ASK[k].options as readonly (readonly [string | number, string])[]} on={(v) => g[k] === v} onPress={(v) => pick(n, k, v as never)} />
           )}
           {warningsFor(plan, n, g, k).map((x) => <Notice key={x}>{x}</Notice>)}
         </View>

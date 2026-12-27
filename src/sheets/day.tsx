@@ -9,6 +9,7 @@ import type { Day } from '../core/types';
 import { edit, openSheet, useStore, type Sheet } from '../store';
 import { Button, Notice, Txt } from '../ui/base';
 import { Chips } from '../ui/Chips';
+import { Input } from '../ui/Field';
 import { NoteBox } from '../ui/NoteBox';
 import { Panel } from '../ui/Panel';
 import { PickerField } from '../ui/PickerField';
@@ -89,6 +90,21 @@ export function MoodSheet({ n, back }: { n: Day; back?: Sheet }) {
       <Chips n={n} list="duy" title="Ne hissettin?" placeholder="Kendin ekle" />
       <Chips n={n} list="etk" title="Ne etkiledi?" placeholder="Kendin ekle" />
       <NoteBox n={n} title="Kısa not" />
+    </Panel>
+  );
+}
+/** Genelde kaç gün sürdüğü; üç döngü dolana kadar tahmin buna dayanır. */
+export function LengthSheet() {
+  const saved = useStore((s) => s.data.plan.tipik);
+  const [len, setLen] = useState(saved ? String(saved) : '');
+  const [error, setError] = useState('');
+  const save = () => setError(edit((d) => A.setUsual(d, len), { say: 'Kaydedildi', sheet: null }) ?? '');
+  return (
+    <Panel title="Döngün genelde kaç gün sürüyor?" footer={<Button title="Kaydet" onPress={save} id="kaydet" />}>
+      <Txt mut>Bir reglin ilk gününden sonrakinin ilk gününe kadar geçen süre.</Txt>
+      <Input value={len} onChangeText={(x) => { setLen(x); setError(''); }} onSubmitEditing={save} keyboardType="number-pad" maxLength={2} placeholder="Örneğin 28" accessibilityLabel="Döngün genelde kaç gün sürüyor" returnKeyType="done" testID="uzunluk" />
+      {!!error && <Txt w={600} size={15} accessibilityLiveRegion="polite">{error}</Txt>}
+      <Txt mut size={15}>Üç döngü kaydından sonra bunun yerine kendi ortalaman kullanılır.</Txt>
     </Panel>
   );
 }
