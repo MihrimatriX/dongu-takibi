@@ -17,6 +17,8 @@ type Weight = keyof typeof FONT;
 
 /** Dar yerlerdeki yazılar telefonun yazı boyutuyla büyür ama düzeni bozacak kadar değil. */
 export const TIGHT = 1.25;
+/** Köşeler tek yerden: basılanlar kapsül, kutular büyük yuvarlak. Alt menüyle aynı dil. */
+export const ROUND = { press: 26, chip: 22, card: 24, box: 20, field: 16, sheet: 28 } as const;
 
 type TxtProps = TextProps & { size?: number; w?: Weight; c?: Hex; mut?: boolean; line?: number; center?: boolean };
 export function Txt({ size = 17, w = 400, c, mut, line, center, style, ...rest }: TxtProps) {
@@ -78,7 +80,7 @@ export function Button({ title, kind = 'main', style, id, ...p }: Omit<BtnProps,
   const bg = { main: t.acc, soft: t.fill, plain: undefined, danger: undefined }[kind];
   const ink = { main: t.on, soft: t.ink, plain: t.acc, danger: t.danger }[kind];
   return (
-    <Tap id={id} {...p} style={[{ minHeight: 52, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: bg }, style]}>
+    <Tap id={id} {...p} style={[{ minHeight: 52, borderRadius: ROUND.press, paddingHorizontal: 20, paddingVertical: 8, backgroundColor: bg }, style]}>
       <Txt w={600} c={ink} center>{title}</Txt>
     </Tap>
   );
@@ -95,7 +97,7 @@ export function IconButton({ name, fill, size = 22, style, disabled, ...p }: Omi
 export const Card = ({ children, pad, style }: { children: ReactNode; pad?: boolean; style?: StyleProp<ViewStyle> }) => {
   const t = useTheme();
   return (
-    <View style={[{ backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: 18 }, pad && { padding: 18, gap: 14 }, style]}>
+    <View style={[{ backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: ROUND.card }, pad && { padding: 18, gap: 14 }, style]}>
       {children}
     </View>
   );
@@ -147,7 +149,7 @@ export function Segments<T extends string | number>({ options, value, onChange, 
             label={o.label ?? o.title}
             role={many ? 'checkbox' : 'radio'}
             state={{ checked: on }}
-            style={{ flex: 1, minHeight: 48, borderRadius: 12, padding: 4, backgroundColor: on ? t.acc : t.fill }}
+            style={{ flex: 1, minHeight: 48, borderRadius: ROUND.press, padding: 4, backgroundColor: on ? t.acc : t.fill }}
           >
             <Txt size={size} w={500} line={Math.round(size * 1.2)} center c={on ? t.on : t.ink} maxFontSizeMultiplier={TIGHT}>{o.title}</Txt>
           </Tap>
@@ -179,7 +181,7 @@ export function Options<T extends string | number>({ options, on, onPress, radio
         return (
           <Tap
             key={v} id={id && `${id}-${v}`} label={label && !radio ? `${label}: ${title}` : title} role={radio ? 'radio' : 'checkbox'} state={{ checked: sel }} onPress={() => onPress(v)}
-            style={{ borderRadius: 12, paddingHorizontal: 14, paddingVertical: 6, backgroundColor: sel ? t.acc : t.fill }}
+            style={{ borderRadius: ROUND.chip, paddingHorizontal: 16, paddingVertical: 6, backgroundColor: sel ? t.acc : t.fill }}
           >
             <Txt size={16} w={500} c={sel ? t.on : t.ink}>{title}</Txt>
           </Tap>
@@ -193,7 +195,7 @@ export function Options<T extends string | number>({ options, on, onPress, radio
 export function Pill({ title, on, ...p }: Omit<BtnProps, 'children'> & { title: string; on: boolean }) {
   const t = useTheme();
   return (
-    <Tap {...p} role="checkbox" state={{ checked: on }} style={{ minWidth: 104, borderRadius: 22, borderWidth: 1.5, borderColor: t.acc, backgroundColor: on ? t.acc : undefined, paddingHorizontal: 14, alignItems: 'center' }}>
+    <Tap {...p} role="checkbox" state={{ checked: on }} style={{ minWidth: 104, borderRadius: ROUND.chip, borderWidth: 1.5, borderColor: t.acc, backgroundColor: on ? t.acc : undefined, paddingHorizontal: 14, alignItems: 'center' }}>
       <Txt size={16} w={600} c={on ? t.on : t.acc} maxFontSizeMultiplier={TIGHT}>{title}</Txt>
     </Tap>
   );
@@ -208,7 +210,7 @@ export const Face = memo(function Face({ m, size = 32 }: { m: Mood; size?: numbe
 export function Notice({ children, title, style }: { children?: ReactNode; title?: string; style?: StyleProp<ViewStyle> }) {
   const t = useTheme();
   return (
-    <View style={[{ borderRadius: 14, borderWidth: 1.5, borderColor: t.acc, backgroundColor: t.soft, padding: 14, gap: 6 }, style]}>
+    <View style={[{ borderRadius: ROUND.box, borderWidth: 1.5, borderColor: t.acc, backgroundColor: t.soft, padding: 16, gap: 6 }, style]}>
       {!!title && <Txt w={600} size={16}>{title}</Txt>}
       {typeof children === 'string' ? <Txt size={16}>{children}</Txt> : children}
     </View>

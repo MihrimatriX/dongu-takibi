@@ -23,7 +23,7 @@ export function PickerField(p: PickerProps) {
       else p.onChange(+v.slice(0, 2) * 60 + +v.slice(3, 5));
     },
     style: {
-      minHeight: 52, boxSizing: 'border-box', width: '100%', borderRadius: 14, border: `1.5px solid ${t.field}`, background: t.card,
+      minHeight: 52, boxSizing: 'border-box', width: '100%', borderRadius: 16, border: `1.5px solid ${t.field}`, background: t.card,
       color: t.ink, padding: '0 14px', fontSize: 17, fontFamily: FONT[400], colorScheme: t.dark ? 'dark' : 'light',
     },
   });

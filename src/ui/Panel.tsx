@@ -77,7 +77,7 @@ export function Panel({ title, sub, children, footer, back, onBack, dirty, onLos
         <Animated.View
           style={{
             width: '100%', maxWidth: 600, alignSelf: 'center', flexShrink: 1, maxHeight: height - inset.top - 24,
-            backgroundColor: t.bg, borderTopLeftRadius: 22, borderTopRightRadius: 22, overflow: 'hidden',
+            backgroundColor: t.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: 'hidden',
             borderWidth: t.dark ? 1 : 0, borderBottomWidth: 0, borderColor: t.line,
             transform: [{ translateY: move.interpolate({ inputRange: [0, 1], outputRange: [Math.min(420, height * 0.6), 0] }) }],
           }}

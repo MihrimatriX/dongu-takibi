@@ -24,7 +24,7 @@ export function MoodRow({ n }: { n: Day }) {
       {MOOD.map(([v, title]) => (
         <Tap
           key={v} id={`yuz-${v}`} label={`Ruh hali: ${title}`} role="checkbox" state={{ checked: m === v }} onPress={() => pick(n, 'm', v as Mood)}
-          style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: 12, backgroundColor: t.fill, borderWidth: 2, borderColor: m === v ? t.acc : t.fill }}
+          style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: 16, backgroundColor: t.fill, borderWidth: 2, borderColor: m === v ? t.acc : t.fill }}
         >
           <Face m={v} size={34} />
           <Txt size={13} line={16} center w={m === v ? 600 : 400} maxFontSizeMultiplier={TIGHT}>{title}</Txt>

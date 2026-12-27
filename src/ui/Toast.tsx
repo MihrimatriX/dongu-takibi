@@ -3,11 +3,13 @@ import { Keyboard, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { hideToast, useStore } from '../store';
 import { Tap, Txt } from './base';
+import { useTabBarSpace } from './TabBar';
 import { useTheme } from './theme';
 
 export function Toast() {
   const t = useTheme();
   const inset = useSafeAreaInsets();
+  const space = useTabBarSpace();
   const toast = useStore((s) => s.toast);
   const over = useStore((s) => !!s.sheet);
   useEffect(() => {
@@ -19,13 +21,13 @@ export function Toast() {
   return (
     <View
       pointerEvents="box-none"
-      style={[{ position: 'absolute', left: 16, right: 16, alignItems: 'center' }, { bottom: inset.bottom + 80 }, over && Keyboard.isVisible() && { bottom: undefined, top: inset.top + 32 }]}
+      style={[{ position: 'absolute', left: 16, right: 16, alignItems: 'center' }, { bottom: over ? inset.bottom + 80 : space + 12 }, over && Keyboard.isVisible() && { bottom: undefined, top: inset.top + 32 }]}
     >
       <View
         pointerEvents={toast.undo ? 'auto' : 'none'}
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"
-        style={{ flexDirection: 'row', alignItems: 'center', maxWidth: 560, minHeight: 52, paddingVertical: 4, paddingLeft: 18, paddingRight: toast.undo ? 8 : 18, borderRadius: 14, backgroundColor: t.ink }}
+        style={{ flexDirection: 'row', alignItems: 'center', maxWidth: 560, minHeight: 52, paddingVertical: 4, paddingLeft: 18, paddingRight: toast.undo ? 8 : 18, borderRadius: 26, backgroundColor: t.ink }}
       >
         <Txt c={t.bg} style={{ flexShrink: 1 }}>{toast.text}</Txt>
         {toast.undo && (

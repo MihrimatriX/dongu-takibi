@@ -1,11 +1,10 @@
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect, type ReactNode } from 'react';
-import { AppState, BackHandler, Keyboard, Linking, ScrollView, View } from 'react-native';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Animated, AppState, BackHandler, Keyboard, Linking, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { syncNow } from './background';
-import type { IconName } from './core/icons';
 import { clearShown } from './platform/notify';
 import { refreshWidget } from './platform/widget';
 import { Analysis } from './screens/Analysis';
@@ -16,14 +15,15 @@ import { Today } from './screens/Today';
 import { Welcome } from './screens/Welcome';
 import { Sheets } from './sheets';
 import { endDemo, getState, onLeave, onReturn, openLink, setView, tick, useStore, type View as ViewName } from './store';
-import { Icon, LinkButton, Tap, TIGHT, Txt } from './ui/base';
+import { LinkButton, Txt } from './ui/base';
 import { useAppFonts } from './ui/fonts';
 import { ThemeProvider, useTheme } from './ui/theme';
+import { Fade, TabBar, useTabBarSpace, type Tab } from './ui/TabBar';
 import { Toast } from './ui/Toast';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
-const TABS: { view: ViewName; title: string; icon: IconName }[] = [
+const TABS: Tab<ViewName>[] = [
   { view: 'bugun', title: 'Bugün', icon: 'bugun' },
   { view: 'takvim', title: 'Takvim', icon: 'takvim' },
   { view: 'analiz', title: 'Analiz', icon: 'analiz' },
@@ -36,41 +36,45 @@ const SCREENS: Record<ViewName, () => ReactNode> = {
 function DemoBar() {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 14, backgroundColor: t.fill, paddingLeft: 14, paddingRight: 12 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 20, backgroundColor: t.fill, paddingLeft: 16, paddingRight: 12 }}>
       <Txt size={15} style={{ flex: 1, paddingVertical: 10 }}>Örnek kayıtlara bakıyorsun. Yaptıkların kaydedilmez.</Txt>
       <LinkButton title="Kapat" onPress={endDemo} id="ornek-kapat" style={{ alignSelf: 'center' }} />
     </View>
   );
 }
-function Page({ children }: { children: ReactNode }) {
-  const inset = useSafeAreaInsets();
-  const demo = useStore((s) => s.demo);
-  return (
-    <ScrollView
-      contentContainerStyle={{ width: '100%', maxWidth: 620, alignSelf: 'center', padding: 16, paddingTop: inset.top + 16, paddingBottom: 32, gap: 16 }}
-      keyboardShouldPersistTaps="handled"
-    >
-      {demo && <DemoBar />}
-      {children}
-    </ScrollView>
-  );
-}
+/** Açık sekmeye bir daha dokununca sayfa başa döner. */
+let toTop: (() => void) | undefined;
+let opened = false;
+const select = (next: ViewName) => (getState().view === next ? toTop?.() : setView(next));
 
-function Tabs({ view }: { view: ViewName }) {
-  const t = useTheme();
+function Page({ children, bar }: { children: ReactNode; bar?: boolean }) {
   const inset = useSafeAreaInsets();
+  const space = useTabBarSpace();
+  const demo = useStore((s) => s.demo);
+  const scroll = useRef<ScrollViewInstance>(null);
+  /* Sekme değişince yeni sayfa kısaca belirir; uygulama açılırken beklenmez. */
+  const show = useRef(new Animated.Value(opened ? 0 : 1)).current;
+  useEffect(() => {
+    if (opened) Animated.timing(show, { toValue: 1, duration: 150, useNativeDriver: true }).start();
+    opened = true;
+    toTop = () => scroll.current?.scrollTo({ y: 0, animated: true });
+    return () => { toTop = undefined; };
+  }, [show]);
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', justifyContent: 'center', borderTopWidth: 1, borderTopColor: t.line, backgroundColor: t.bg, paddingBottom: inset.bottom }}>
-      {TABS.map((x) => {
-        const on = x.view === view;
-        return (
-          <Tap key={x.view} id={`sekme-${x.view}`} role="tab" state={{ selected: on }} label={x.title} onPress={() => setView(x.view)} style={{ flex: 1, maxWidth: 155, minHeight: 60, alignItems: 'center', gap: 2 }}>
-            <Icon name={x.icon} size={24} color={on ? t.acc : t.mut} />
-            <Txt size={13} line={17} w={on ? 600 : 500} c={on ? t.acc : t.mut} maxFontSizeMultiplier={TIGHT}>{x.title}</Txt>
-          </Tap>
-        );
-      })}
-    </View>
+    <Animated.View style={{ flex: 1, opacity: show }}>
+      <ScrollView
+        ref={scroll}
+        contentContainerStyle={{
+          width: '100%', maxWidth: 620, alignSelf: 'center', gap: 16, paddingTop: inset.top + 16, paddingBottom: bar ? space + 24 : inset.bottom + 32,
+          paddingLeft: inset.left + 16, paddingRight: inset.right + 16,
+        }}
+        scrollIndicatorInsets={{ bottom: bar ? space : 0 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        {demo && <DemoBar />}
+        {children}
+      </ScrollView>
+    </Animated.View>
   );
 }
 
@@ -128,12 +132,13 @@ function Shell() {
         <View style={{ flex: 1 }} {...hiddenIf(covered || locked)}>
           {fresh ? <Page><Welcome /></Page> : (
             <>
-              <Page key={view}>{SCREENS[view]()}</Page>
-              <Tabs view={view} />
+              <Page key={view} bar>{SCREENS[view]()}</Page>
+              <TabBar tabs={TABS} view={view} onSelect={select} />
             </>
           )}
-          {/* Kaydırılan yazılar saatin altına girmesin. */}
+          {/* Kaydırılan yazılar saatin altına girmesin, üstte yumuşakça silinsin. */}
           <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: inset.top, backgroundColor: t.bg }} />
+          <Fade id="ust" stops={[[0, 1], [1, 0]]} style={{ top: inset.top, height: 14 }} />
         </View>
         <Sheets />
         <Toast />

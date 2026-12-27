@@ -23,7 +23,7 @@ export function Input({ style, ...p }: ComponentProps<typeof TextInput>) {
       keyboardAppearance={t.dark ? 'dark' : 'light'}
       {...p}
       style={[{
-        minHeight: 52, borderRadius: 14, borderWidth: 1.5, borderColor: t.field, backgroundColor: t.card,
+        minHeight: 52, borderRadius: 16, borderWidth: 1.5, borderColor: t.field, backgroundColor: t.card,
         paddingHorizontal: 14, paddingVertical: 10, color: t.ink, fontSize: 17, fontFamily: FONT[400],
       }, style]}
     />
