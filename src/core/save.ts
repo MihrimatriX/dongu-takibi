@@ -8,6 +8,8 @@ export type Store = {
   set(key: string, value: string): void;
   remove(key: string): void;
   keys(): string[];
+  /** İçindeki yazmaların ya hepsi olur ya hiçbiri. */
+  atomic(f: () => void): void;
 };
 
 const PLAN = 'plan';
@@ -44,8 +46,9 @@ export function loadData(store: Store): { data: Data; damaged: boolean } {
 
 const monthOf = (n: Day) => iso(n).slice(0, 7);
 
-/** Yalnız değişen parçaları yazar. */
-export function saveData(store: Store, prev: Data | null, next: Data): void {
+/** Yalnız değişen parçaları yazar. Yarıda kesilirse hiçbiri yazılmamış sayılır; eski ve yeni kayıt birbirine karışmaz. */
+export const saveData = (store: Store, prev: Data | null, next: Data): void => store.atomic(() => write(store, prev, next));
+function write(store: Store, prev: Data | null, next: Data): void {
   if (prev?.plan !== next.plan) store.set(PLAN, JSON.stringify(encodePlan(next.plan)));
   if (prev?.log === next.log) return;
   const changed = new Set<string>();

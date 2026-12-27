@@ -1,10 +1,11 @@
 import { fmtRange } from './date';
-import { HARD } from './lists';
+import { HARD, USUAL_MAX, USUAL_MIN } from './lists';
 import { spans } from './pregnancy';
 import type { Data, Day, DayLog, Log, Plan } from './types';
 
 export type Period = { start: Day; end: Day; days: number };
-export type Round = { start: Day; len: number; bleed: number; out: boolean };
+/** `out`: ortalamaya katılmıyor. `odd`: uzunluğu olağan dışı, kişi katmadıkça dışarıda kalır. */
+export type Round = { start: Day; len: number; bleed: number; out: boolean; odd?: 'kisa' | 'uzun' };
 /** Bir regl ile sonraki arasındaki hesaplar ve bugünün durumu. */
 export type Cycle = {
   T: Day;
@@ -37,26 +38,38 @@ export type Forecast = {
   from: Day;
   to: Day;
   left: number;
-  /** Önümüzdeki üç reglin beklenen ilk günleri. */
+  /** Önümüzdeki üç reglin beklenen ilk günleri. Beklenen regl geciktiyse boştur; sonrası ancak o başlayınca bilinir. */
   starts: Day[];
 };
 
 const mean = (l: number[]) => l.reduce((a, b) => a + b, 0) / l.length;
 
-/** Kanama günlerinden regller: en çok 1 gün ara aynı regle sayılır, leke sayılmaz. */
+/** Bu kadar gün içinde yeniden başlayan kanama yeni bir regl değil, aynı reglin devamıdır. */
+const SAME = 10;
+/** Kanama günlerinden regller. Leke sayılmaz; hamilelik takvimi içinde başlayan kanama da sayılmaz. */
 export function periodsOf(log: Log, skip: [Day, Day][] = []): Period[] {
   const out: Period[] = [];
   const days = Object.keys(log).map(Number)
-    .filter((n) => bled(log[n]) && !skip.some(([a, b]) => n >= a + 14 && n <= b))
+    .filter((n) => bled(log[n]))
     .sort((a, b) => a - b);
   for (const n of days) {
     const s = out.at(-1);
-    if (s && n - s.end <= 2) {
+    if (s && (n - s.end <= 2 || n - s.start < SAME)) {
       s.end = n;
       s.days = n - s.start + 1;
     } else out.push({ start: n, end: n, days: 1 });
   }
-  return out;
+  return out.filter((p) => !skip.some(([a, b]) => p.start >= a + 14 && p.start <= b));
+}
+/** Çok kısa, çok uzun ya da öbürlerinin iki katına yakın: arada yazılmamış bir regl olabilir. */
+function markOdd(rounds: Round[], plan: Plan) {
+  const usual = rounds.map((r) => r.len).filter((x) => x >= USUAL_MIN && x <= USUAL_MAX).sort((a, b) => a - b);
+  const middle = usual[usual.length >> 1] ?? 0;
+  for (const r of rounds) {
+    if (r.len < USUAL_MIN) r.odd = 'kisa';
+    else if (r.len > USUAL_MAX || (usual.length > 3 && r.len > 45 && r.len >= middle * 1.75)) r.odd = 'uzun';
+    if (r.odd && !plan.dahil.includes(r.start)) r.out = true;
+  }
 }
 export const bled = (g: DayLog | undefined) => typeof g?.f === 'number' && g.f > 0;
 
@@ -70,6 +83,7 @@ export function cycleOf({ log, plan }: Data, T: Day): Cycle {
     if (skip.some(([x, y]) => b.start > x + 14 && a.start <= y)) continue;
     rounds.push({ start: a.start, len: b.start - a.start, bleed: a.days, out: plan.haric.includes(a.start) });
   }
+  markOdd(rounds, plan);
   const used = rounds.filter((c) => !c.out).slice(-12);
   const lens = used.map((c) => c.len);
   const avg = lens.length ? mean(lens) : null;
@@ -96,7 +110,8 @@ export function cycleOf({ log, plan }: Data, T: Day): Cycle {
 }
 function forecast(start: Day, len: number, margin: number, T: Day, at: (i: number) => number): Forecast {
   const day = start + len;
-  return { len, margin, rough: false, day, from: day - margin, to: day + margin, left: day - T, starts: [1, 2, 3].map((i) => start + at(i)) };
+  const to = day + margin;
+  return { len, margin, rough: false, day, from: day - margin, to, left: day - T, starts: T > to ? [] : [1, 2, 3].map((i) => start + at(i)) };
 }
 
 /** Takvim için: 2 büyük olasılıkla regl, 1 erken ya da geç olabilir. */
@@ -135,7 +150,7 @@ export function phasesOf(start: Day, next: Day, bleed: number): PhaseSpan[] | nu
 }
 export type PhaseNow = { spans: PhaseSpan[]; i: number; id: PhaseId };
 export function phaseNow(c: Cycle, plan: Plan): PhaseNow | null {
-  if (!c.next || !c.last || plan.ayar.hormon) return null;
+  if (!c.next || !c.last || c.T > c.next.to || plan.ayar.hormon) return null;
   const s = phasesOf(c.last.start, c.next.day, c.bleed);
   if (!s) return null;
   let i = c.bleeding ? 0 : s.findIndex((e) => c.T >= e.from && c.T <= e.to);
@@ -155,7 +170,7 @@ export function fertileOf(c: Cycle, plan: Plan): Fertile {
     for (let n = ov - 5 - margin; n <= ov + margin; n++) days.set(n, n === ov ? 2 : 1);
   };
   for (const r of c.rounds) if (!r.out) add(r.start + r.len - 14, 1);
-  if (c.next) for (const s of c.next.starts) add(s - 14, c.next.margin);
+  if (c.next) for (const s of [c.next.day, ...c.next.starts.slice(1)]) add(s - 14, c.next.margin);
   return { days, ranges };
 }
 

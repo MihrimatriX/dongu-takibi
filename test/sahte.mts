@@ -4,7 +4,7 @@ import { registerHooks } from 'node:module';
 const FAKE: Record<string, string> = {
   './platform/storage': `
     const m = (globalThis.kutu ??= new Map());
-    export const storage = { get: (k) => m.get(k) ?? null, set: (k, v) => { if (globalThis.dolu) throw new Error('dolu'); m.set(k, v); }, remove: (k) => void m.delete(k), keys: () => [...m.keys()] };`,
+    export const storage = { get: (k) => m.get(k) ?? null, set: (k, v) => { if (globalThis.dolu) throw new Error('dolu'); m.set(k, v); }, remove: (k) => void m.delete(k), keys: () => [...m.keys()], atomic: (f) => f() };`,
   './platform/guard': `
     import { createHash } from 'node:crypto';
     export const calls = []; let n = 0;

@@ -133,7 +133,7 @@ export function MedSheet({ id, back }: { id?: string; back?: Sheet }) {
       {!!error && <Txt w={600} size={15} accessibilityLiveRegion="polite">{error}</Txt>}
       <PickerField mode="time" label="Saat" value={x.saat} onChange={(saat) => setX({ ...x, saat })} />
       <Card><RowButton first title="Saatinde haber ver" sub="Aldığını işaretlediğin gün haber gelmez." on={x.hat} onPress={() => void flip()} id="ilac-hatirlat" /></Card>
-      {blocked ? <Blocked /> : <PhoneLimits on={x.hat} />}
+      {blocked ? <Blocked onOk={() => setBlocked(false)} /> : <PhoneLimits on={x.hat} />}
       {old && <Remove title="Listeden kaldır" text="Günlere koyduğun “alındı” işaretleri de silinir." onPress={() => edit((d) => A.removeMed(d, old.id), { say: `${old.ad} kaldırıldı`, undo: true, sheet: back ?? null })} />}
     </Panel>
   );

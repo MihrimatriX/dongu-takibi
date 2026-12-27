@@ -7,6 +7,7 @@ import { ONLY_CYCLE, ONLY_PREGNANT, type CardId } from '../core/lists';
 import { hasPin } from '../core/lock';
 import { longLow } from '../core/mood';
 import { dayIn, nextUp, trimester, weekOf, weeksText } from '../core/pregnancy';
+import { hasReminders } from '../core/reminders';
 import { greeting, listing } from '../core/text';
 import type { Pregnancy } from '../core/types';
 import * as touch from '../platform/touch';
@@ -18,6 +19,7 @@ import { Questions } from '../ui/Questions';
 import { RingView } from '../ui/RingView';
 import { useTheme } from '../ui/theme';
 import { LowNotice } from '../sheets/day';
+import { PhoneLimits } from '../sheets/reminders';
 import { MedRows, TrackerRows } from '../ui/Trackers';
 
 function Top() {
@@ -75,6 +77,7 @@ function CycleHero() {
       <View style={{ gap: 4 }}>
         <Txt center w={600}>{s.note}</Txt>
         {!c.next && !c.waiting && <LinkButton title="Genelde kaç gün sürdüğünü yaz" onPress={() => openSheet({ kind: 'length' })} id="sure-yaz" style={{ alignSelf: 'center' }} />}
+        {c.waiting && !!data.plan.gebs.length && <LinkButton title="Takvimin bittiği günü düzelt" onPress={() => openSheet({ kind: 'pregnancyEnd' })} id="bitis-duzelt" style={{ alignSelf: 'center' }} />}
         {!!fertile && <Txt center mut size={15}>Doğurgan günler: {fmtRange(fertile[0], fertile[1])}</Txt>}
       </View>
       {phase && (
@@ -194,6 +197,11 @@ function HowCard() {
     </ChartCard>
   );
 }
+/** Açık bir hatırlatma var ama telefon izin vermiyorsa burada söylenir; yoksa neden gelmediği anlaşılmaz. */
+function SilentCard() {
+  const on = useStore((s) => !s.demo && hasReminders(s.data.plan));
+  return <PhoneLimits on={on} brief />;
+}
 /** İlk açılıştan sonra bir kez çıkan öneriler. */
 function SetupCard() {
   const show = useStore((s) => !s.data.plan.ayar.kurulum && !s.demo);
@@ -222,6 +230,7 @@ export function Today() {
       {g ? <PregnancyHero g={g} /> : <CycleHero />}
       {/* Uyarı işaretleri gizlenemez. */}
       {g && <Card><RowButton first title="Hangi durumda hemen aramalıyım?" onPress={() => openSheet({ kind: 'dangers' })} id="tehlike" /></Card>}
+      <SilentCard />
       <SetupCard />
       {order.filter((k) => !off.includes(k) && !wrong.includes(k)).map((k) => <Fragment key={k}>{CARDS[k as CardId]?.()}</Fragment>)}
     </>

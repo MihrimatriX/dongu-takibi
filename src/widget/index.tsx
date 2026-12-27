@@ -8,8 +8,11 @@ export { Gallery } from './Gallery';
 
 const render = (info: WidgetInfo) => both(info.widgetName as Name, realCalc(), info);
 
-/** Uygulama kapalıyken de çalışır: widget eklenince, yarım saatte bir ve düğmesine dokununca. */
-export async function onWidget({ widgetInfo, widgetAction, clickAction, clickActionData, renderWidget }: WidgetTaskHandlerProps) {
+/**
+ * Uygulama kapalıyken de çalışır: widget eklenince, yarım saatte bir ve düğmesine dokununca.
+ * Hatırlatmalar da burada yenilenir: işaretlenen ilaç susar, uygulama haftalarca açılmasa da sıradakiler kurulur.
+ */
+export const onWidget = (sync: () => Promise<void>) => async ({ widgetInfo, widgetAction, clickAction, clickActionData, renderWidget }: WidgetTaskHandlerProps) => {
   if (widgetAction === 'WIDGET_DELETED') return;
   tick();
   if (widgetAction === 'WIDGET_CLICK') {
@@ -24,8 +27,10 @@ export async function onWidget({ widgetInfo, widgetAction, clickAction, clickAct
     }
   }
   renderWidget(render(widgetInfo));
-}
-export const register = () => registerWidgetTaskHandler(onWidget);
+  /* Bitmesi beklenir; görev bitince telefon uygulamayı kapatabilir. */
+  if (widgetAction !== 'WIDGET_RESIZED') await sync();
+};
+export const register = (sync: () => Promise<void>) => registerWidgetTaskHandler(onWidget(sync));
 export const refresh = () => {
   for (const widgetName of NAMES) void requestWidgetUpdate({ widgetName, renderWidget: render }).catch(() => undefined);
 };

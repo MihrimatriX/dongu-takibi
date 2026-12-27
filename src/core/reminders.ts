@@ -2,13 +2,19 @@ import type { Calc } from './calc';
 import { fmtDay, momentOf } from './date';
 import { HIDDEN_TEXT } from './lists';
 import { listing } from './text';
-import type { Day } from './types';
+import type { Day, Plan } from './types';
 
 export type Reminder = { at: Date; title: string; body: string };
 /** Önümüzdeki kaç gün için hatırlatma kurulur. Uygulama ya da widget her açıldığında yenilenir. */
 const HORIZON = 30;
 /** Ön uyarı belirtiden kaç gün önce gelir. */
 const EARLY = 2;
+/** Randevu günü 08.00'de bir daha haber verir; akşamdan sonra eklenen yarınki randevu da böylece atlanmaz. */
+const MORNING = 8 * 60;
+
+/** Açık bir hatırlatma var mı. Randevu hatırlatması baştan açıktır, yaklaşan randevu yoksa sayılmaz. */
+export const hasReminders = ({ ayar: s, geb, ilac }: Plan) =>
+  s.ruh || ilac.some((m) => m.hat) || (geb ? s.ran && geb.ran.length > 0 : s.regl || s.uyari);
 
 type Line = { n: Day; minute: number; title: string; body: string };
 
@@ -30,7 +36,9 @@ export function planReminders(c: Calc, now = new Date(), limit = 60): Reminder[]
     for (const p of c.patterns()) days.set(p.n, [...(days.get(p.n) ?? []), p.name]);
     for (const [n, names] of days) rare.push({ n: n - EARLY, minute: s.saat, title: 'Önümüzdeki günler', body: `${fmtDay(n)} dolaylarında olabilir: ${listing(names)}.` });
   }
-  if (plan.geb && s.ran) for (const r of plan.geb.ran) rare.push({ n: r.n - 1, minute: s.saat, title: 'Randevun yarın', body: r.ad });
+  if (plan.geb && s.ran) {
+    for (const r of plan.geb.ran) rare.push({ n: r.n - 1, minute: s.saat, title: 'Randevun yarın', body: r.ad }, { n: r.n, minute: MORNING, title: 'Randevun bugün', body: r.ad });
+  }
   for (let n = c.T; n < c.T + HORIZON; n++) {
     for (const m of plan.ilac) if (m.hat && !log[n]?.t?.includes(m.id)) daily.push({ n, minute: m.saat, title: m.ad, body: 'Zamanı geldi.' });
     if (s.ruh && !log[n]?.m) daily.push({ n, minute: s.ruhSaat, title: 'Bugün nasılsın?', body: 'Bir dokunuşla yazabilirsin.' });

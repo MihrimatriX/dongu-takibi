@@ -37,6 +37,7 @@ export function futureLines(c: Calc, n: Day): string[] {
       ...p.ran.filter((r) => r.n === n).map((r) => `Randevun var: ${r.ad}.`),
     ].filter(Boolean);
   }
+  if (c.cycle.next && c.T > c.cycle.next.to) return ['Beklediğin regl daha yazılmadı. Başlayınca sonraki günler de hesaplanır.'];
   const guess = c.expected().get(n);
   const f = guess === 2 ? undefined : c.fertile().days.get(n);
   return [

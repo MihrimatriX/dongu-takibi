@@ -9,20 +9,29 @@ import { Button, Card, LinkButton, Notice, Options, RowButton, Txt } from '../ui
 import { Group, Input } from '../ui/Field';
 import { Panel } from '../ui/Panel';
 import { PickerField } from '../ui/PickerField';
+import { useSaveOnLeave } from '../ui/useSaveOnLeave';
 
 export const askPermission = () => hold(allowReminders);
-export const Blocked = () => (
+/** İzin verilince hatırlatmalar hemen kurulur. Telefon artık sormuyorsa ayar ekranı açılır. */
+export async function wakeReminders() {
+  const answer = await askPermission();
+  if (answer === 'ok') await syncNow();
+  else if (answer === 'blocked') await hold(() => Linking.openSettings()).catch(() => undefined);
+  return answer === 'ok';
+}
+export const Blocked = ({ onOk }: { onOk?: () => void }) => (
   <Notice title="Telefon bildirimlere izin vermiyor.">
-    <Txt>Açmak için telefonun ayarlarında bu uygulamanın bildirimlerine izin ver.</Txt>
-    <LinkButton title="Telefonun ayarlarını aç" onPress={() => void hold(() => Linking.openSettings()).catch(() => undefined)} id="izin-ac" />
+    <Txt>Hatırlatmaların gelmesi için izin vermen gerekiyor.</Txt>
+    <LinkButton title="İzin ver" onPress={() => void wakeReminders().then((ok) => { if (ok) onOk?.(); })} id="izin-ac" />
   </Notice>
 );
 
 /**
  * Açık bir hatırlatma varken telefonun engelini söyler: bildirim izni sonradan kapanmış ya da
  * tam saatinde bildirme izni verilmemiş olabilir. Ayarlardan dönünce yeniden bakar.
+ * `brief`: yalnız hiç gelmeyecekse söyler.
  */
-export function PhoneLimits({ on }: { on: boolean }) {
+export function PhoneLimits({ on, brief }: { on: boolean; brief?: boolean }) {
   const [state, setState] = useState<'ok' | 'blocked' | 'late'>('ok');
   useEffect(() => {
     if (!on) return setState('ok');
@@ -35,8 +44,8 @@ export function PhoneLimits({ on }: { on: boolean }) {
     const sub = AppState.addEventListener('change', (x) => { if (x === 'active') void look(); });
     return () => { live = false; sub.remove(); };
   }, [on]);
-  if (state === 'ok') return null;
-  if (state === 'blocked') return <Blocked />;
+  if (state === 'blocked') return <Blocked onOk={() => setState('ok')} />;
+  if (state === 'ok' || brief) return null;
   const allow = async () => {
     if (!(await hold(askOnTime))) return;
     setState('ok');
@@ -71,10 +80,10 @@ export function RemindersSheet({ back }: { back?: Sheet }) {
   const time = s.regl || s.uyari;
   return (
     <Panel title="Hatırlatıcılar" sub="Telefon kurar, internet gerekmez." back={back} footer={<Button title="Tamam" onPress={() => openSheet(back ?? null)} id="tamam" />}>
-      {blocked ? <Blocked /> : <PhoneLimits on={s.ruh || (pregnant ? s.ran : s.regl || s.uyari)} />}
+      {blocked ? <Blocked onOk={() => setBlocked(false)} /> : <PhoneLimits on={s.ruh || (pregnant ? s.ran : s.regl || s.uyari)} />}
       {pregnant ? (
         <>
-          <Card><RowButton first title="Randevudan bir gün önce haber ver" on={s.ran} onPress={() => void flip('ran')} id="hat-ran" /></Card>
+          <Card><RowButton first title="Randevudan önce haber ver" sub="Bir gün önce, bir de randevu sabahı 08.00’de" on={s.ran} onPress={() => void flip('ran')} id="hat-ran" /></Card>
           {s.ran && <PickerField key="saat" mode="time" label="Saat" value={s.saat} onChange={(saat) => setSettings({ saat })} />}
         </>
       ) : (
@@ -104,12 +113,17 @@ export function RemindersSheet({ back }: { back?: Sheet }) {
 /** Gizli bildirimin yazısını kişi seçer. */
 function HiddenText() {
   const saved = useStore((x) => x.data.plan.ayar.gizliMetin);
-  const [text, setText] = useState(saved);
-  const save = () => { if (text.trim() !== saved) setSettings({ gizliMetin: text.trim() }); };
+  const [text, setText] = useState<string | null>(null);
+  const save = () => {
+    if (text === null) return;
+    setText(null);
+    if (text.trim() !== saved) setSettings({ gizliMetin: text.trim() });
+  };
+  useSaveOnLeave(save);
   return (
     <View style={{ gap: 6 }}>
       <Group title="Yerine ne yazsın?">
-        <Input value={text} onChangeText={setText} onBlur={save} onSubmitEditing={save} placeholder={HIDDEN_TEXT} maxLength={40} accessibilityLabel="Gizli bildirimin yazısı" returnKeyType="done" testID="gizli-metin" />
+        <Input value={text ?? saved} onChangeText={setText} onBlur={save} onSubmitEditing={save} placeholder={HIDDEN_TEXT} maxLength={40} accessibilityLabel="Gizli bildirimin yazısı" returnKeyType="done" testID="gizli-metin" />
       </Group>
     </View>
   );

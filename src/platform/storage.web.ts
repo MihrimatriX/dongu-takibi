@@ -4,4 +4,5 @@ export const storage = {
   set: (key: string, value: string): void => localStorage.setItem(key, value),
   remove: (key: string): void => localStorage.removeItem(key),
   keys: (): string[] => Object.keys(localStorage),
+  atomic: (f: () => void): void => f(),
 };

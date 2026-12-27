@@ -12,6 +12,16 @@ export const memory = (init: Record<string, string> = {}) => {
     set: (k, v) => { writes.push(k); m.set(k, v); },
     remove: (k) => { writes.push(k); m.delete(k); },
     keys: () => [...m.keys()],
+    atomic: (f) => {
+      const before = [...m];
+      try {
+        f();
+      } catch (e) {
+        m.clear();
+        for (const [k, v] of before) m.set(k, v);
+        throw e;
+      }
+    },
   };
   return { m, writes, store };
 };

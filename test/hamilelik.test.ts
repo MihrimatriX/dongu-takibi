@@ -4,6 +4,7 @@ import * as A from '../src/core/actions';
 import { createCalc } from '../src/core/calc';
 import { demoData } from '../src/core/demo';
 import { asksMovement, checkupRange, dayIn, nextUp, pregnancyReport, warningsFor, weeksText } from '../src/core/pregnancy';
+import { emptyPlan } from '../src/core/lists';
 import type { Data } from '../src/core/types';
 import { T, withCycles } from './ortak';
 
@@ -33,6 +34,35 @@ test('kapanınca bekler; ilk regl yeni döngü açar, hamilelik döngü sayılma
   const later = A.startPeriod(d, T);
   const c = createCalc(later, T).cycle;
   assert.deepEqual([c.waiting, c.day, c.rounds.length], [false, 1, 3]);
+});
+test('geç kapatılan takvim: seçilen günden sonraki regller yerinde durur', () => {
+  let d = open(withCycles([28, 28, 28], 340), 300);
+  for (const s of [T - 38, T - 10]) for (let i = 0; i < 5; i++) d = A.setDay(d, s + i, { f: 2 });
+  const c = createCalc(A.closePregnancy(d, T, T - 60), T).cycle;
+  assert.deepEqual([c.waiting, c.day, c.rounds.at(-1)?.len], [false, 11, 28]);
+  const late = A.closePregnancy(d, T);
+  assert.equal(createCalc(late, T).cycle.waiting, true);
+  assert.deepEqual(createCalc(A.setEnd(late, T, T - 60), T).cycle, c);
+});
+test('kapanırken süren kanama regl sayılmaz; kişi regl derse ilk gününden başlar', () => {
+  let d = open(withCycles([28, 28, 28], 100), 100);
+  for (let i = 3; i >= 0; i--) d = A.setDay(d, T - i, { f: 3 });
+  d = A.closePregnancy(d, T);
+  assert.equal(createCalc(d, T).cycle.waiting, true);
+  const on = A.startPeriod(d, T);
+  assert.deepEqual([createCalc(on, T).cycle.waiting, createCalc(on, T).cycle.day, on.log[T]?.f], [false, 4, 3]);
+});
+test('son regl sonradan yazılırsa kapanan takvim ondan önce bitmiş sayılır', () => {
+  const none: Data = { plan: { ...emptyPlan(), basladi: true }, log: {} };
+  const d = A.begin(A.closePregnancy(open(none, 280), T), T, T - 20, 5, 28);
+  assert.deepEqual([createCalc(d, T).cycle.waiting, createCalc(d, T).cycle.day], [false, 21]);
+  /* Hamilelikten önceki regl düzeltilince takvim kısalmaz. */
+  const before = A.closePregnancy(open(none, 100), T);
+  assert.deepEqual(A.begin(before, T, T - 100, 5, 28).plan.gebs, before.plan.gebs);
+});
+test('bittiği gün: seçilebilecek ve önerilen gün', () => {
+  assert.deepEqual([A.endFrom({ dt: T + 180 }, T), A.endFrom({ dt: T + 275 }, T)], [T - 86, T]);
+  assert.deepEqual([A.endGuess({ dt: T + 5 }, T), A.endGuess({ dt: T - 60 }, T)], [T, T - 60]);
 });
 test('yanlışlıkla açılan takvim iz bırakmadan kalkar', () => {
   const d = withCycles([28, 28, 28], 20);

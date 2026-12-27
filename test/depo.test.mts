@@ -10,7 +10,7 @@ const store = await import('../src/store');
 const phone = globalThis as unknown as { kutu: Map<string, string>; dolu?: boolean };
 const box = phone.kutu;
 const fill = (x: boolean) => { phone.dolu = x; };
-const storage = { get: (k: string) => box.get(k) ?? null, set: (k: string, v: string) => void box.set(k, v), remove: (k: string) => void box.delete(k), keys: () => [...box.keys()] };
+const storage = { get: (k: string) => box.get(k) ?? null, set: (k: string, v: string) => void box.set(k, v), remove: (k: string) => void box.delete(k), keys: () => [...box.keys()], atomic: (f: () => void) => f() };
 const T = today();
 const saved = () => loadData(storage).data;
 const s = () => store.getState();

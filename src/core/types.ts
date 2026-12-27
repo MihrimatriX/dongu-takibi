@@ -82,6 +82,8 @@ export type Plan = {
   basladi: boolean;
   /** Ortalamaya katılmayan döngülerin ilk günleri. */
   haric: Day[];
+  /** Uzunluğu olağan dışı olduğu halde kişinin ortalamaya kattığı döngüler. */
+  dahil: Day[];
   /** Kişinin söylediği döngü uzunluğu; bilinmiyorsa 0. */
   tipik: number;
   bel: string[];

@@ -26,7 +26,7 @@ export function Gallery() {
   };
   return (
     <Panel title="Ana ekran widget’ları" sub="Uygulamayı açmadan gör ve işaretle.">
-      <Card><RowButton first title="Konuyu yazma" sub="Açıkken yalnızca sayı ve günler görünür." on={hidden} onPress={() => setSettings({ wgizli: !hidden })} id="widget-gizli" /></Card>
+      <Card><RowButton first title="Konuyu yazma" sub="Açıkken regl, hamilelik ya da ilaç adı yazmaz. Yalnızca sayılar, günler ve bugün seçtiğin yüz görünür." on={hidden} onPress={() => setSettings({ wgizli: !hidden })} id="widget-gizli" /></Card>
       {NAMES.map((name) => {
         const { title, text, width, height } = ABOUT[name];
         return (

@@ -5,10 +5,11 @@ import { fmtTime } from '../core/date';
 import { decimal, readNumber } from '../core/text';
 import type { Day, Tracker } from '../core/types';
 import * as touch from '../platform/touch';
-import { edit, useStore } from '../store';
+import { edit, lost, useStore } from '../store';
 import { Pill, Txt } from './base';
 import { Input } from './Field';
 import { useTheme } from './theme';
+import { useSaveOnLeave } from './useSaveOnLeave';
 
 const show = (v: number | undefined) => (v === undefined ? '' : decimal(v, 2));
 function NumberBox({ t: k, n }: { t: Tracker; n: Day }) {
@@ -16,13 +17,15 @@ function NumberBox({ t: k, n }: { t: Tracker; n: Day }) {
   const [text, setText] = useState<string | null>(null);
   const [bad, setBad] = useState(false);
   const save = () => {
-    if (text === null) return;
+    if (text === null) return true;
     const v = text.trim() ? readNumber(text) : null;
-    if (text.trim() && v === null) return setBad(true);
-    setBad(false);
+    setBad(!!text.trim() && v === null);
+    if (text.trim() && v === null) return false;
     setText(null);
     if (v !== (value ?? null)) edit((d) => A.setTracked(d, n, k.id, v));
+    return true;
   };
+  useSaveOnLeave(() => { if (!save()) lost(); });
   return (
     <View style={{ gap: 4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

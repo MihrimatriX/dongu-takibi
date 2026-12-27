@@ -56,12 +56,46 @@ test('aralığın içinde, sonrasında ve uzun arada doğru söz', () => {
   assert.equal(say(120).big, 'Ara verildi');
   assert.equal(createCalc(withCycles([28, 28, 28], 120), T).ring().dots.length, 28);
 });
-test('leke regl sayılmaz; bir gün ara aynı regldir, iki gün ara ayrıdır', () => {
+test('leke regl sayılmaz; on gün içinde yeniden başlayan kanama aynı regldir', () => {
   const d = withCycles([28, 28, 28], 10);
   assert.equal(createCalc(A.setAsk(d, T, 'f', 's'), T).cycle.day, 11);
   const gap = A.setDay(withCycles([], 4, 2), T - 1, { f: 1 });
   assert.equal(createCalc(gap, T).cycle.periods.length, 1);
-  assert.equal(createCalc(A.setDay(withCycles([], 5, 2), T - 1, { f: 1 }), T).cycle.periods.length, 2);
+  /* 1–5. günler regl, iki kuru gün, sekizinci gün hafif: yeni bir döngü başlamaz. */
+  const light = A.setDay(withCycles([28, 28, 28], 7), T, { f: 1 });
+  assert.deepEqual([createCalc(light, T).cycle.day, createCalc(light, T).cycle.rounds.length, createCalc(light, T).cycle.next?.len], [8, 3, 28]);
+  assert.equal(createCalc(A.setDay(withCycles([], 12, 2), T, { f: 2 }), T).cycle.periods.length, 2);
+});
+test('olağan dışı döngü ortalamaya kendiliğinden girmez, kişi isterse katar ve geri çıkarır', () => {
+  const d = withCycles([28, 28, 28, 206], 10);
+  const at = (x: typeof d) => createCalc(x, T).cycle;
+  const long = at(d).rounds.at(-1)!;
+  assert.deepEqual([long.len, long.odd, long.out, at(d).next?.len, at(d).next?.margin], [206, 'uzun', true, 28, 1]);
+  const kept = A.toggleOut(d, long.start, true);
+  assert.equal(at(kept).rounds.at(-1)!.out, false);
+  assert.equal(at(kept).used.length, 4);
+  assert.deepEqual(A.toggleOut(kept, long.start, true).plan, d.plan);
+  assert.equal(at(withCycles([28, 28, 28, 56], 10)).rounds.at(-1)!.odd, 'uzun', 'yazılmamış tek regl');
+  assert.equal(at(withCycles([28, 28, 28, 12], 10)).rounds.at(-1)!.odd, 'kisa');
+  assert.ok(at(withCycles([35, 60, 40, 55, 70], 10)).rounds.every((r) => !r.odd), 'düzensiz döngü olağan sayılır');
+  assert.ok(at(withCycles([95, 110, 120], 10)).next === null, 'hep çok uzunsa kendisi katmadan tahmin çıkmaz');
+});
+test('elle çıkarılan döngü sonradan olağan dışı olursa tek dokunuşla geri katılır', () => {
+  const d = withCycles([28, 28, 28, 206], 10);
+  const start = createCalc(d, T).cycle.rounds.at(-1)!.start;
+  const both = A.withPlan(d, { haric: [start] });
+  assert.equal(createCalc(A.toggleOut(both, start, true), T).cycle.rounds.at(-1)!.out, false);
+});
+test('beklenen regl geciktiyse sonrası için tahmin gösterilmez', () => {
+  const d = A.setSettings(withCycles([28, 28, 28], 40), { dogurgan: true, regl: true });
+  const c = createCalc(d, T);
+  assert.equal(c.summary.unit, 'gün geçti');
+  assert.equal(c.expected().size, 0);
+  assert.ok([...c.fertile().days.keys()].every((n) => n < T));
+  assert.equal(c.phase(), null);
+  assert.ok(c.ring().dots.some((x) => x.today));
+  const now = createCalc(A.startPeriod(d, T), T);
+  assert.ok(now.expected().size > 0 && [...now.fertile().days.keys()].some((n) => n > T));
 });
 test('regl başladı: bugün ilk gün olur, önceki döngü tamamlanır', () => {
   const c = createCalc(A.startPeriod(demoData(T), T), T).cycle;

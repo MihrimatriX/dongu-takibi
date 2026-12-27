@@ -31,6 +31,38 @@ test('bir işaret yalnız o ayı, bir ayar yalnız planı yazar', () => {
   saveData(store, one, A.setSettings(one, { ad: 'A' }));
   assert.deepEqual(writes, ['plan']);
 });
+test('yarıda kesilen yazma eski kaydı bozmaz', () => {
+  const { store, m } = memory();
+  let old: Data = { plan: { ...emptyPlan(), basladi: true }, log: {} };
+  let next: Data = { plan: { ...emptyPlan(), basladi: true, tipik: 33 }, log: {} };
+  for (let n = T - 300; n <= T; n++) {
+    old = A.setNote(old, n, 'eski');
+    next = A.setNote(next, n, 'yedek');
+  }
+  saveData(store, null, old);
+  let left = 5;
+  const full = { ...store, set: (k: string, v: string) => { if (!left--) throw new Error('yer yok'); m.set(k, v); } };
+  assert.throws(() => saveData(full, old, next));
+  assert.deepEqual(loadData(store).data, old);
+  saveData(store, old, next);
+  assert.deepEqual(loadData(store).data, next);
+});
+test('on yıllık kayıttan ilaç ve takip çabucak kalkar', () => {
+  const log: Data['log'] = {};
+  for (let n = T - 3650; n <= T; n++) log[n] = n % 3 ? { m: 3, t: ['a', 'b'], o: { su: 6 } } : { t: ['a'], o: { su: 1 } };
+  const d: Data = { plan: { ...emptyPlan(), basladi: true }, log };
+  const start = performance.now();
+  const out = A.removeTracker(A.removeMed(d, 'a'), 'su');
+  assert.ok(performance.now() - start < 500);
+  assert.deepEqual(out.log[T % 3 ? T : T - 1], { m: 3, t: ['b'] });
+  assert.equal(Object.keys(out.log).length, Object.values(log).filter((g) => g.m).length);
+});
+test('yazılabilen her döngü süresi yeniden açılınca da durur', () => {
+  for (const x of ['15', '75', '90']) {
+    const d = A.setUsual({ plan: { ...emptyPlan(), basladi: true }, log: {} }, x) as Data;
+    assert.equal(decodeBackup(encodeBackup(d, T), T).plan.tipik, Number(x));
+  }
+});
 test('ayın son kaydı silinince ay da kalkar', () => {
   const { store, m } = memory();
   const d: Data = { plan: { ...emptyPlan(), basladi: true }, log: { [T]: { p: 1 } } };

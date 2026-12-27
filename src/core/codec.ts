@@ -1,5 +1,5 @@
 import { fromIso, iso } from './date';
-import { ASK, CARDS, COLORS, emptyPlan, HIDEABLE, LIMIT, MODES } from './lists';
+import { ASK, CARDS, COLORS, emptyPlan, HIDEABLE, LIMIT, MODES, USUAL_MAX, USUAL_MIN } from './lists';
 import { newPregnancy, startOf } from './pregnancy';
 import type { Ask, Data, Day, DayLog, Log, Many, Med, PastPregnancy, Plan, Pregnancy, Settings, Tracker } from './types';
 
@@ -73,7 +73,7 @@ const encodePregnancy = (g: Pregnancy | PastPregnancy): Json => ({
   ...g, dt: iso(g.dt), ac: iso(g.ac), ran: encodeVisits(g), ...('son' in g ? { son: iso(g.son) } : {}),
 });
 export const encodePlan = (p: Plan): Json => ({
-  ...p, haric: p.haric.map(iso), geb: p.geb && encodePregnancy(p.geb), gebs: p.gebs.map(encodePregnancy),
+  ...p, haric: p.haric.map(iso), dahil: p.dahil.map(iso), geb: p.geb && encodePregnancy(p.geb), gebs: p.gebs.map(encodePregnancy),
 });
 
 function decodePregnancy(x: unknown): Pregnancy {
@@ -139,13 +139,13 @@ function decodeSettings(x: unknown): Settings {
   out.sira = orderOf(x.sira);
   return out;
 }
-const typical = (x: unknown) => (typeof x === 'number' && x >= 15 && x <= 60 ? Math.round(x) : 0);
+const typical = (x: unknown) => (typeof x === 'number' && x >= USUAL_MIN && x <= USUAL_MAX ? Math.round(x) : 0);
 
 export function decodePlan(x: unknown): Plan {
   if (!isObject(x)) throw new Error('ayarlar okunamadı');
   const out = emptyPlan();
   out.basladi = x.basladi === true;
-  out.haric = list(x.haric).flatMap((v) => fromIso(v) ?? []);
+  for (const k of ['haric', 'dahil'] as const) out[k] = list(x[k]).flatMap((v) => fromIso(v) ?? []);
   out.tipik = typical(x.tipik);
   for (const k of ['bel', 'belG', 'duy', 'etk'] as const) if (Array.isArray(x[k])) out[k] = labels(x[k]);
   out.ilac = decodeMeds(x.ilac);

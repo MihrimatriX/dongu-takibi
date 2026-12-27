@@ -22,7 +22,8 @@ const Big = ({ value, title }: { value: string; title: string }) => (
 /** Son döngülerin uzunluğu bir eksen üzerinde; soluk bant tahminin aralığı. */
 function Strip({ c }: { c: Cycle }) {
   const t = useTheme();
-  const list = c.rounds.slice(-12);
+  /* Unutulmuş bir regl yüzünden çok uzun görünen döngü ekseni sıkıştırmasın. */
+  const list = c.rounds.filter((r) => !(r.odd && r.out)).slice(-12);
   const lens = list.map((r) => r.len);
   const lo = Math.min(...lens, Math.round(c.avg ?? 28) - 4) - 1;
   const hi = Math.max(...lens, Math.round(c.avg ?? 28) + 4) + 1;
@@ -84,7 +85,8 @@ function AverageCard({ c }: { c: Cycle }) {
 function RoundRow({ r, c, max, editing, first }: { r: Round; c: Cycle; max: number; editing: boolean; first: boolean }) {
   const t = useTheme();
   const odd = oddness(c, r.len);
-  const note = [odd ? `Diğerlerinden ${Math.abs(Math.round(odd))} gün ${odd > 0 ? 'uzun' : 'kısa'}.` : '', r.out ? 'Ortalamaya katılmıyor.' : odd ? 'Tahmini genişletiyor.' : ''].filter(Boolean).join(' ');
+  const why = r.odd === 'uzun' ? 'Çok uzun, arada yazılmamış bir regl olabilir.' : r.odd ? 'Çok kısa, ara kanama olabilir.' : odd ? `Diğerlerinden ${Math.abs(Math.round(odd))} gün ${odd > 0 ? 'uzun' : 'kısa'}.` : '';
+  const note = [why, r.out ? 'Ortalamaya katılmıyor.' : odd ? 'Tahmini genişletiyor.' : ''].filter(Boolean).join(' ');
   return (
     <View style={{ gap: 6, paddingVertical: 10, borderTopWidth: first ? 0 : 1, borderTopColor: t.line }}>
       <View accessible style={{ gap: 6 }}>
@@ -93,13 +95,13 @@ function RoundRow({ r, c, max, editing, first }: { r: Round; c: Cycle; max: numb
           <Txt size={16} w={600}>{r.len} gün</Txt>
         </View>
         {/* Koyu bölüm regl günleri, açık bölüm döngünün kalanı. */}
-        <View style={{ height: 12, borderRadius: 6, width: `${(r.len / max) * 100}%`, backgroundColor: t.mid, opacity: r.out ? 0.4 : 1, overflow: 'hidden' }}>
+        <View style={{ height: 12, borderRadius: 6, width: `${Math.min(1, r.len / max) * 100}%`, backgroundColor: t.mid, opacity: r.out ? 0.4 : 1, overflow: 'hidden' }}>
           <View style={{ height: 12, borderRadius: 6, width: `${(r.bleed / r.len) * 100}%`, backgroundColor: t.acc }} />
         </View>
         {!!note && <Txt mut size={15}>{note}</Txt>}
       </View>
-      {(editing || !!odd || r.out) && (
-        <LinkButton size={16} title={r.out ? 'Ortalamaya kat' : 'Ortalamadan çıkar'} id={`kat-${r.start}`} onPress={() => edit((d) => A.toggleOut(d, r.start))} />
+      {(editing || !!odd || !!r.odd || r.out) && (
+        <LinkButton size={16} title={r.out ? 'Ortalamaya kat' : 'Ortalamadan çıkar'} id={`kat-${r.start}`} onPress={() => edit((d) => A.toggleOut(d, r.start, !!r.odd))} />
       )}
     </View>
   );
@@ -109,7 +111,8 @@ function PastCard({ c }: { c: Cycle }) {
   const [all, setAll] = useState(false);
   const list = [...c.rounds].reverse();
   const shown = all ? list : list.slice(0, 6);
-  const max = Math.max(...list.map((r) => r.len));
+  const kept = list.filter((r) => !(r.odd && r.out));
+  const max = Math.max(...(kept.length ? kept : list).map((r) => r.len));
   return (
     <Card pad>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>

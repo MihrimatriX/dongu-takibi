@@ -187,8 +187,14 @@ export function restore(next: Data) {
 }
 /** Kayıtları, ayarları ve şifreyi siler. Geri dönüşü yoktur. */
 export function eraseAll() {
-  eraseData(storage);
-  storage.remove(LOCK);
+  try {
+    storage.atomic(() => {
+      eraseData(storage);
+      storage.remove(LOCK);
+    });
+  } catch {
+    return say('Silinemedi, bir daha dene');
+  }
   real = { plan: emptyPlan(), log: {} };
   void setCurtain(false);
   set({
@@ -244,7 +250,7 @@ export async function hold<T>(f: () => Promise<T>): Promise<T> {
     setTimeout(() => held--, 800);
   }
 }
-const HELD_MAX = 5 * 60_000;
+const HELD_MAX = 60_000;
 export function onLeave() {
   leftAt = Date.now();
   if (!held && !state.locked && shouldLock(state.lock, 0)) lockNow();

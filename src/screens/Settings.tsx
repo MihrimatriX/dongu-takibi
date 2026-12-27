@@ -9,6 +9,7 @@ import { Card, Icon, Options, RowButton, Tap, Txt } from '../ui/base';
 import { Group, Input } from '../ui/Field';
 import { themeOf } from '../ui/palette';
 import { useTheme } from '../ui/theme';
+import { useSaveOnLeave } from '../ui/useSaveOnLeave';
 
 const Part = ({ title, children }: { title: string; children: ReactNode }) => (
   <View style={{ gap: 8 }}>
@@ -36,11 +37,16 @@ function Colors() {
 }
 function NameBox() {
   const saved = useStore((s) => s.data.plan.ayar.ad);
-  const [text, setText] = useState(saved);
-  const save = () => { if (text.trim() !== saved) setSettings({ ad: text.trim() }); };
+  const [text, setText] = useState<string | null>(null);
+  const save = () => {
+    if (text === null) return;
+    setText(null);
+    if (text.trim() !== saved) setSettings({ ad: text.trim() });
+  };
+  useSaveOnLeave(save);
   return (
     <Group title="Adın (istersen)">
-      <Input value={text} onChangeText={setText} onBlur={save} onSubmitEditing={save} maxLength={LIMIT.name} placeholder="Bugün ekranında selamlar" accessibilityLabel="Adın" returnKeyType="done" testID="ad" />
+      <Input value={text ?? saved} onChangeText={setText} onBlur={save} onSubmitEditing={save} maxLength={LIMIT.name} placeholder="Bugün ekranında selamlar" accessibilityLabel="Adın" returnKeyType="done" testID="ad" />
     </Group>
   );
 }

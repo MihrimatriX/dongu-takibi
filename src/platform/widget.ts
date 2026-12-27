@@ -4,11 +4,11 @@ type Widget = typeof import('../widget');
 let widget: Widget | null = null;
 
 /** Widget yalnız Android'de ve kurulu uygulamada vardır; Expo Go'da sessizce atlanır. */
-export function startWidget() {
+export function startWidget(sync: () => Promise<void>) {
   if (Platform.OS !== 'android') return;
   try {
     widget = require('../widget') as Widget;
-    widget.register();
+    widget.register(sync);
   } catch {
     widget = null;
   }

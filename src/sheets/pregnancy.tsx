@@ -6,6 +6,7 @@ import { LIMIT } from '../core/lists';
 import { CHECKUPS, checkupRange, checkupText, DANGERS, startOf, TERM, trimester, weekOf } from '../core/pregnancy';
 import type { Day } from '../core/types';
 import * as touch from '../platform/touch';
+import { syncNow } from '../background';
 import { edit, openSheet, useStore, type Sheet } from '../store';
 import { Button, Icon, IconButton, LinkButton, Notice, Options, Pill, Tap, Txt } from '../ui/base';
 import { AddRow } from '../ui/Chips';
@@ -14,6 +15,7 @@ import { Growth } from '../ui/Growth';
 import { Panel } from '../ui/Panel';
 import { PickerField } from '../ui/PickerField';
 import { useTheme } from '../ui/theme';
+import { askPermission } from './reminders';
 
 const Done = ({ back }: { back?: Sheet }) => <Button title="Tamam" onPress={() => openSheet(back ?? null)} id="tamam" />;
 
@@ -57,11 +59,15 @@ export function CheckupsSheet({ n, back }: { n?: Day; back?: Sheet }) {
   const [day, setDay] = useState(n ?? T + 7);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
+  const ask = useStore((s) => s.data.plan.ayar.ran && !s.demo);
   if (!g) return null;
   const add = () => {
     const wrong = edit((d, now) => A.addVisit(d, { n: day, ad: name }, now));
     setError(wrong ?? '');
-    if (!wrong) { setName(''); touch.done(); }
+    if (wrong) return;
+    setName('');
+    touch.done();
+    if (ask) void askPermission().then((answer) => { if (answer === 'ok') void syncNow(); });
   };
   return (
     <Panel title="Kontroller ve randevular" sub="Sağlık Bakanlığı’nın 2018 rehberi en az dört kontrol öneriyor. Doktorun başka bir takvim verdiyse onu izle." back={back} footer={<Done back={back} />}>
@@ -97,6 +103,7 @@ export function CheckupsSheet({ n, back }: { n?: Day; back?: Sheet }) {
       </Group>
       {!!error && <Txt w={600} size={15} accessibilityLiveRegion="polite">{error}</Txt>}
       <Button kind="soft" title="Randevuyu ekle" onPress={add} id="randevu-kaydet" />
+      <Txt mut size={15}>{ask ? 'Bir gün önce ve randevu sabahı haber veririm.' : 'Randevu hatırlatması kapalı.'} Ayarlar’daki Hatırlatıcılar’dan değiştirebilirsin.</Txt>
     </Panel>
   );
 }
@@ -181,11 +188,27 @@ export function PregnancySheet({ back }: { back?: Sheet }) {
 export function PregnancyEndSheet({ back }: { back?: Sheet }) {
   const T = useStore((s) => s.today);
   const g = useStore((s) => s.data.plan.geb);
-  if (!g) return null;
+  const past = useStore((s) => s.data.plan.gebs.at(-1));
+  const [end, setEnd] = useState(g ? A.endGuess(g, T) : past?.son ?? T);
+  const shown = g ?? past;
+  if (!shown) return null;
+  const field = (
+    <>
+      <PickerField mode="date" label="Hangi gün bitti?" value={end} onChange={setEnd} min={A.endFrom(shown, T)} max={T} />
+      <Txt mut size={15}>Bu günden sonra başlayan kanama regl sayılır. Doğumdan sonra haftalarca süren kanama regl değildir, onu not olarak yazabilirsin.</Txt>
+    </>
+  );
+  if (!g)
+    return (
+      <Panel title="Takvimin bittiği gün" back={back} footer={<Button title="Kaydet" onPress={() => edit((d, now) => A.setEnd(d, now, end), { say: 'Kaydedildi', undo: true, sheet: null })} id="kaydet" />}>
+        {field}
+      </Panel>
+    );
   return (
     <Panel title="Hamilelik takvimi kapansın mı?" back={back}>
       <Txt>Nedenini sormuyoruz. Kayıtların, notların ve randevuların durur. Regl tahmini, ilk reglini kaydettiğinde yeniden başlar ve bu dönem döngü ortalamana katılmaz.</Txt>
-      <Button title="Takvimi kapat" onPress={() => edit((d, now) => A.closePregnancy(d, now), { say: 'Hamilelik takvimi kapandı', undo: true, sheet: null, tab: 'dongu' })} id="hamilelik-kapat" />
+      {field}
+      <Button title="Takvimi kapat" onPress={() => edit((d, now) => A.closePregnancy(d, now, end), { say: 'Hamilelik takvimi kapandı', undo: true, sheet: null, tab: 'dongu' })} id="hamilelik-kapat" />
       {T - g.ac <= A.CANCEL_DAYS && <Button kind="soft" title="Yanlışlıkla açtım, döngüye dön" onPress={() => edit((d) => A.cancelPregnancy(d), { say: 'Döngü takibine dönüldü', undo: true, sheet: null, tab: 'dongu' })} id="hamilelik-yanlis" />}
       <LinkButton title="Vazgeç" onPress={() => openSheet(back ?? null)} id="vazgec" style={{ alignSelf: 'center' }} />
     </Panel>

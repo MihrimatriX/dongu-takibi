@@ -11,7 +11,7 @@ export const syncNow = () => {
 
 /** Kayıt değiştikçe widget'ı hemen, hatırlatmaları da art arda dokunuşlar bitince yeniler. */
 export function startBackground() {
-  startWidget();
+  startWidget(syncNow);
   onDataChange(() => {
     refreshWidget();
     clearTimeout(timer);

@@ -5,7 +5,8 @@ import { createCalc } from '../src/core/calc';
 import { momentOf, today } from '../src/core/date';
 import { demoData } from '../src/core/demo';
 import { doctorReport, reportHtml, reportText } from '../src/core/doctor';
-import { planReminders } from '../src/core/reminders';
+import { emptyPlan } from '../src/core/lists';
+import { hasReminders, planReminders } from '../src/core/reminders';
 import type { Data, Settings } from '../src/core/types';
 import { widgetMeds, widgetMonth, widgetMood, widgetRing, widgetWeek } from '../src/core/widget';
 import { T } from './ortak';
@@ -44,9 +45,23 @@ test('sınır dolunca seyrek olanlar kalır, sıra zamana göre', () => {
   assert.ok(r.every((x, i) => !i || x.at >= r[i - 1]!.at));
   assert.ok(r.every((x) => x.at > now));
 });
-test('hamilelikte regl bildirimi yok, randevu bir gün önce', () => {
+test('hamilelikte regl bildirimi yok, randevu bir gün önce ve o sabah', () => {
   const r = plan(noMeds(demoData(T, true)), { regl: true, uyari: true, ran: true, saat: 600 });
-  assert.deepEqual(r.map((x) => [x.title, x.body, today(x.at)]), [['Randevun yarın', 'Doktor randevusu', T + 8]]);
+  assert.deepEqual(r.map((x) => [x.title, x.body, today(x.at)]), [['Randevun yarın', 'Doktor randevusu', T + 8], ['Randevun bugün', 'Doktor randevusu', T + 9]]);
+});
+test('akşam eklenen yarınki randevu da haber verir', () => {
+  const d = A.addVisit(A.openPregnancy({ plan: emptyPlan(), log: {} }, T + 200, T), { n: T + 1, ad: 'Ultrason' }, T);
+  assert.ok(typeof d !== 'string');
+  const r = planReminders(createCalc(A.setSettings(d, { gizli: false }), T), momentOf(T, 22 * 60));
+  assert.deepEqual(r.map((x) => [x.title, x.at.getHours()]), [['Randevun bugün', 8]]);
+});
+test('açık hatırlatma var mı', () => {
+  const { plan: p } = demoData(T, true);
+  const bare = { ...p, ilac: [], ayar: { ...p.ayar, ruh: false, regl: true, ran: true } };
+  assert.equal(hasReminders(bare), true);
+  assert.equal(hasReminders({ ...bare, geb: { ...bare.geb!, ran: [] } }), false);
+  assert.equal(hasReminders({ ...bare, geb: null }), true);
+  assert.equal(hasReminders({ ...bare, geb: null, ayar: { ...bare.ayar, regl: false, uyari: false } }), false);
 });
 test('ön uyarı iki gün önce', () => {
   const r = plan(noMeds(demoData(T)), { uyari: true });

@@ -55,8 +55,11 @@ export const emptySettings = (): Settings => ({
   regl: false, gun: 2, saat: 20 * 60, uyari: false, ran: true, ruh: false, ruhSaat: 21 * 60 + 30,
   gizli: true, gizliMetin: '', wgizli: true, kurulum: false,
 });
+/** Olağan döngü uzunluğu; dışındakiler kendiliğinden ortalamaya katılmaz. */
+export const USUAL_MIN = 15;
+export const USUAL_MAX = 90;
 export const emptyPlan = (): Plan => ({
-  basladi: false, haric: [], tipik: 0,
+  basladi: false, haric: [], dahil: [], tipik: 0,
   bel: [...SYMPTOMS], belG: [...SYMPTOMS_PREGNANT], duy: [...FEELINGS], etk: [...FACTORS],
   ilac: [], takip: [], geb: null, gebs: [], ayar: emptySettings(),
 });
