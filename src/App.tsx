@@ -2,7 +2,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Animated, AppState, BackHandler, Keyboard, Linking, ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { Animated, AppState, BackHandler, Keyboard, KeyboardAvoidingView, Linking, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { syncNow } from './background';
 import { clearShown } from './platform/notify';
@@ -63,18 +63,21 @@ function Page({ children, bar }: { children: ReactNode; bar?: boolean }) {
   }, [show]);
   return (
     <Animated.View style={{ flex: 1, opacity: show }}>
-      <ScrollView
-        ref={scroll}
-        contentContainerStyle={{
-          width: '100%', maxWidth: 620, alignSelf: 'center', gap: 16, paddingTop: inset.top + 16, paddingBottom: bar ? space + 24 : inset.bottom + 32,
-          paddingLeft: inset.left + 16, paddingRight: inset.right + 16,
-        }}
-        scrollIndicatorInsets={{ bottom: bar ? space : 0 }}
-        keyboardShouldPersistTaps="handled"
-      >
-        {demo && <DemoBar />}
-        {children}
-      </ScrollView>
+      {/* Klavye açılınca sayfa kısalır, yazılan kutu klavyenin altında kalmaz. */}
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+        <ScrollView
+          ref={scroll}
+          contentContainerStyle={{
+            width: '100%', maxWidth: 620, alignSelf: 'center', gap: 16, paddingTop: inset.top + 16, paddingBottom: bar ? space + 24 : inset.bottom + 32,
+            paddingLeft: inset.left + 16, paddingRight: inset.right + 16,
+          }}
+          scrollIndicatorInsets={{ bottom: bar ? space : 0 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          {demo && <DemoBar />}
+          {children}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </Animated.View>
   );
 }

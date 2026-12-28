@@ -66,7 +66,8 @@ export function Panel({ title, sub, children, footer, back, onBack, dirty, onLos
   return (
     <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#140d10', opacity: move.interpolate({ inputRange: [0, 1], outputRange: [0, 0.62] }) }]} />
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end' }}>
+      {/* Üst boşluk klavye açılınca da kalır; yoksa pencere saat çubuğunun altına uzar ve Kapat düğmesine dokunulamaz. */}
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end', paddingTop: inset.top + 8 }}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={() => (dirty ? Keyboard.dismiss() : close())}
