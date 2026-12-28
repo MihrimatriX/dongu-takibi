@@ -147,7 +147,7 @@ export const ARTICLES: readonly Article[] = [
     id: 'hareket', group: 'beden', icon: 'alev', title: 'Hareket, uyku ve yemek', lead: 'Küçük alışkanlıklar, zor günleri hafifletebilir.',
     parts: [
       { h: 'Hareket', p: 'Regl günlerinde spor yapmanın bir sakıncası yoktur. Yürüyüş, yüzme, yoga gibi hafif hareketler ağrıya da iyi gelebilir. Canın istemiyorsa dinlenmek de olur.' },
-      { h: 'Uyku', p: 'Regl öncesinde uykun bozulabilir. Aynı saatlerde yatıp kalkmak işe yarar. Uykunu yazarsan ruh halinle nasıl değiştiğini Analiz’de görürsün.' },
+      { h: 'Uyku', p: 'Regl öncesinde uykun bozulabilir. Aynı saatlerde yatıp kalkmak işe yarar. Uykunu yazarsan ay içinde nasıl değiştiğini Analiz’de görürsün.' },
       { h: 'Yemek', p: 'Uzun süre aç kalmak yerine iki üç saatte bir, az az yemek regl öncesi günlerde iyi gelebilir.' },
     ],
     src: [NHS('Period pain'), NHS('Premenstrual syndrome (PMS)')], see: ['agri', 'pms'],
@@ -192,7 +192,7 @@ export const ARTICLES: readonly Article[] = [
     id: 'tahmin', group: 'nar', icon: 'bugun', title: 'Nar tahmini nasıl yapıyor?', lead: 'Yalnız senin geçmişine bakarak.',
     parts: [
       { p: 'Son reglinin ilk gününe ortalama döngü uzunluğun eklenir. Ortalama, son on iki döngünden hesaplanır.' },
-      { h: 'Üç döngü dolana kadar', p: 'Söylediğin süre kullanılır; söylemediysen 28 gün varsayılır ve tahmin “kaba” diye işaretlenir. Kayıt ekledikçe sana göre düzelir.' },
+      { h: 'Üç döngü dolana kadar', p: 'Söylediğin süre kullanılır. Söylemediysen ilk döngülerinin ortalaması, daha tamamlanan döngü yoksa 28 gün alınır. Bu tahmin “kaba” diye işaretlenir, kayıt ekledikçe sana göre düzelir.' },
       { h: 'Neden bir aralık?', p: 'Döngülerin ne kadar oynuyorsa aralık o kadar genişler. Tek bir gün söylemek yanıltıcı olurdu.' },
       { h: 'Olağan dışı döngüler', p: 'Çok uzun ya da çok kısa görünen döngüler ortalamaya kendiliğinden girmez. Analiz’deki “Geçmiş döngüler”den sen katıp çıkarabilirsin.' },
     ],

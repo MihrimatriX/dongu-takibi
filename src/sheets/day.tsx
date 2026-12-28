@@ -107,7 +107,7 @@ export function LengthSheet() {
       <Txt mut>Bir reglin ilk gününden sonrakinin ilk gününe kadar geçen süre.</Txt>
       <Input value={len} onChangeText={(x) => { setLen(x); setError(''); }} onSubmitEditing={save} keyboardType="number-pad" maxLength={2} placeholder="Örneğin 28" accessibilityLabel="Döngün genelde kaç gün sürüyor" returnKeyType="done" testID="uzunluk" />
       {!!error && <Txt w={600} size={15} accessibilityLiveRegion="polite">{error}</Txt>}
-      <Txt mut size={15}>Boş bırakırsan 28 gün varsayılır. Üç döngü kaydından sonra bunun yerine kendi ortalaman kullanılır.</Txt>
+      <Txt mut size={15}>Boş bırakırsan ilk döngülerin kullanılır, onlar da yoksa 28 gün varsayılır. Üç döngüden sonra hep kendi ortalaman geçerli olur.</Txt>
     </Panel>
   );
 }

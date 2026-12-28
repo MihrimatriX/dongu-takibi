@@ -57,7 +57,7 @@ export function Settings() {
   const pin = useStore((s) => hasPin(s.lock));
   const today = useStore((s) => s.today);
   const backedUp = useStore((s) => s.backedUp);
-  const average = useStore((x) => !!x.calc.cycle.next && !x.calc.cycle.next.rough);
+  const basis = useStore(({ calc: { cycle: { next } } }) => (!next || next.guess ? 'varsayim' : next.rough ? 'kaba' : 'kendi'));
   const s = plan.ayar;
   const g = plan.geb;
   const reminders = [!g && s.regl && 'regl', !g && s.uyari && 'ön uyarı', g && s.ran && 'randevu', s.ruh && 'akşam sorusu', plan.ilac.some((m) => m.hat) && 'ilaç'].filter((x) => !!x).join(', ');
@@ -80,7 +80,7 @@ export function Settings() {
           </Card>
         ) : (
           <Card>
-            <RowButton icon="dongu" first title="Döngü süresi" sub={average ? 'Kendi ortalaman kullanılıyor' : plan.tipik ? `Genelde ${plan.tipik} gün` : '28 gün varsayılıyor, sen yazabilirsin'} onPress={() => openSheet({ kind: 'length' })} id="ayar-sure" />
+            <RowButton icon="dongu" first title="Döngü süresi" sub={basis === 'kendi' ? 'Kendi ortalaman kullanılıyor' : plan.tipik ? `Genelde ${plan.tipik} gün` : basis === 'kaba' ? 'İlk döngülerine göre, sen yazabilirsin' : '28 gün varsayılıyor, sen yazabilirsin'} onPress={() => openSheet({ kind: 'length' })} id="ayar-sure" />
             {!s.hormon && <RowButton icon="filiz" title="Doğurgan günleri göster" sub="Tahmindir, korunmak için kullanılmaz." on={s.dogurgan} onPress={() => setSettings({ dogurgan: !s.dogurgan })} id="ayar-dogurgan" />}
             <RowButton icon="kalkan" title="Hormonlu bir yöntem kullanıyorum" sub="Hap, iğne ve bant yumurtlamayı durdurabilir. Açıkken evre ve doğurgan gün gösterilmez." on={s.hormon} onPress={() => setSettings({ hormon: !s.hormon })} id="ayar-hormon" />
           </Card>
