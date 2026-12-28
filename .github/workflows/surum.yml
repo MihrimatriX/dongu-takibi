@@ -1,0 +1,95 @@
+# main dalında uygulama her değiştiğinde yeni bir sürüm çıkarır: denetler, derler, imzalar, GitHub Releases'e koyar.
+# Numarayı .github/surum.mjs verir. İmza anahtarı tanımlı değilse yalnız derler; dosya çalışmanın sayfasında "Artifacts" altındadır.
+name: Sürüm
+on:
+  push:
+    branches: [main]
+    # yalnız uygulama değişince çalışsın; README ya da site değişince yeni sürüm çıkmasın
+    paths: ['src/**', 'assets/**', 'modules/**', 'patches/**', 'app.json', 'index.ts', 'package-lock.json', '.github/surum.mjs', '.github/workflows/surum.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: surum-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      surum: ${{ steps.surum.outputs.surum }}
+    env:
+      CI: 1
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # numara etiketlerden, notlar gönderimlerden çıkar
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Sürüm numarası
+        id: surum
+        run: node .github/surum.mjs
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npx expo prebuild --platform android --no-install
+      - name: APK
+        working-directory: android
+        run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -Pexpo.useLegacyPackaging=true
+      - run: mv android/app/build/outputs/apk/release/app-release.apk dongu-takibi.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dongu-takibi-apk
+          path: |
+            dongu-takibi.apk
+            notlar.md
+          if-no-files-found: error
+
+  # Ayrı iş: npm paketleri imza anahtarını ve depoya yazma yetkisini hiç görmez.
+  yayinla:
+    needs: derle
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      SURUM: ${{ needs.derle.outputs.surum }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dongu-takibi-apk
+      - name: İmzala
+        id: imza
+        env:
+          ANAHTAR: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SIFRE: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$ANAHTAR" ] || [ -z "$SIFRE" ]; then
+            echo "::warning title=Sürüm yayınlanmadı::İmza anahtarı tanımlı değil. README içindeki 'Yeni sürüm' bölümüne bak."
+            exit 0
+          fi
+          umask 077
+          printf '%s' "$ANAHTAR" | base64 -di > "$RUNNER_TEMP/imza.p12"
+          arac="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner"
+          dosya="dongu-takibi-$SURUM.apk"
+          "$arac" sign --ks "$RUNNER_TEMP/imza.p12" --ks-type PKCS12 --ks-key-alias dongu --ks-pass env:SIFRE --out "$dosya" dongu-takibi.apk
+          rm "$RUNNER_TEMP/imza.p12"
+          "$arac" verify --print-certs "$dosya"
+          sha256sum "$dosya" | tee "$dosya.sha256"
+          echo "tamam=evet" >> "$GITHUB_OUTPUT"
+      - name: Yayınla
+        if: steps.imza.outputs.tamam == 'evet'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "v$SURUM" "dongu-takibi-$SURUM.apk" "dongu-takibi-$SURUM.apk.sha256" --target "$GITHUB_SHA" --title "Döngü takibi $SURUM" --notes-file notlar.md --latest

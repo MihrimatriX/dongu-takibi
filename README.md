@@ -2,6 +2,8 @@
 
 Regl, hamilelik ve duygu durumunu telefonda tutan, internetsiz çalışan uygulama. React Native (Expo 58, TypeScript) ile yazıldı.
 
+[Tanıtım sayfası](https://mihrimatrix.github.io/dongu-takibi/) · [Son sürüm](https://github.com/MihrimatriX/dongu-takibi/releases/latest) · [Gizlilik politikası](https://mihrimatrix.github.io/dongu-takibi/gizlilik.html)
+
 ## Ne yapar
 
 - **Bugün:** halka ve kalan gün, hızlı işaretleme, duygu, belirtiler, ilaçlar, kendi takiplerin. Kartlar sıralanır ve gizlenir.
@@ -29,6 +31,7 @@ Tahminler kendi geçmişinin ortalamasıdır. Tıbbi tavsiye ya da korunma yönt
 | `src/widget` | Ana ekran widget'ları |
 | `src/platform` | Telefonla konuşan ince katman |
 | `modules/dosya` | Dosya kaydetme ve yedek şifreleme (Kotlin) |
+| `docs` | Tanıtım sayfası ve gizlilik politikası (GitHub Pages) |
 
 ## Kendi bilgisayarında derleme (Windows)
 
@@ -57,11 +60,32 @@ Uygulama telefona kurulup açılır. Dosyanın kendisi `android\app\build\output
 
 Kod denetimleri: `npm run check` ve `npm test`.
 
-## Kurulabilir dosya
+## Yeni sürüm
 
-`main` dalına her gönderimde GitHub Actions bir APK üretir (**Actions > APK > Artifacts**). Bu dosya Expo'nun deneme anahtarıyla imzalıdır, kendi telefonun için yeterlidir.
+`main` dalında uygulama her değiştiğinde GitHub Actions denetler, APK derler, imzalar ve **Releases** altına koyar. README ya da `docs` değişince yeni sürüm çıkmaz.
 
-Google Play'e koymadan önce:
+- Son hane kendiliğinden artar: v1.0.3'ten sonra v1.0.4.
+- Büyük bir değişiklikte `app.json` içindeki `version` elle yükseltilir (`1.1.0` gibi), sonraki sürüm onunla çıkar.
+- Sürüm çıkarmadan göndermek için gönderim notuna `[skip ci]` eklenir.
+- Sürüm notları gönderim notlarından oluşur.
+
+### İmza anahtarı (bir kez)
+
+Anahtar tanımlı değilse APK yine derlenir (**Actions > Sürüm > Artifacts**) ama Releases'e konmaz: o dosya herkeste bulunan deneme anahtarıyla imzalıdır, dağıtılmamalıdır.
+
+Depo klasöründe, PowerShell'de:
+
+```powershell
+& "$env:JAVA_HOME\bin\keytool.exe" -genkeypair -storetype PKCS12 -keystore "$HOME\dongu-imza.p12" -alias dongu -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Dongu takibi"
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\dongu-imza.p12")) | gh secret set ANDROID_KEYSTORE_BASE64
+gh secret set ANDROID_KEYSTORE_PASSWORD
+```
+
+İlk komut bir şifre belirletir, sonuncusu aynı şifreyi sorar. `dongu-imza.p12` dosyasını ve şifresini güvenli bir yerde sakla: kaybolursa kurulu uygulamalar bir daha güncellenemez.
+
+Bilgisayarda derlenen uygulama başka bir anahtarla imzalıdır. Releases'teki dosya onun üstüne kurulmaz; önce uygulamadan yedek al, uygulamayı kaldır, yenisini kur, yedeği geri yükle.
+
+## Google Play
 
 1. Kendi imza anahtarını oluştur (`eas.json` hazır).
-2. Play'in sağlık uygulaması beyanını ve gizlilik politikasını doldur.
+2. Play'in sağlık uygulaması beyanını doldur. Gizlilik politikası adresi: `https://mihrimatrix.github.io/dongu-takibi/gizlilik.html`
