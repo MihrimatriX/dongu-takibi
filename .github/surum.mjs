@@ -45,6 +45,9 @@ writeFileSync('notlar.md', [
   '',
   `Telefonunda \`nar-${version}.apk\` dosyasını indirip aç. Android 7.0 ve sonrası gerekir. Üstüne kurulur, kayıtların durur; yine de önce yedek al.`,
   '',
+  /* 1.2.1'de imza anahtarı değişti; Android farklı imzalı dosyayı eskisinin üstüne kurmaz. */
+  '**1.2.0 ya da daha eskisi kuruluysa üstüne kurulmaz.** Bir kez şunu yap: Ayarlar’dan yedek al, dosyanın telefonda durduğunu gör, Nar’ı kaldır, bunu kur, ilk ekranda “Yedeğim var” ile geri yükle, Hatırlatıcılar’dan bildirim iznini yeniden ver.',
+  '',
 ].join('\n'));
 
 console.log(`Sürüm ${version} (${codeOf(next)})`);

@@ -91,6 +91,8 @@ Tipleri ve testleri denetler, APK'yı derler, imzalar ve GitHub'da **Releases** 
 
 **Bu klasörü güvenli bir yere yedekle.** Kaybolursa kurulu uygulamalar bir daha güncellenemez.
 
+Anahtar 1.2.1'de yenilendi, ilki kayboldu. 1.2.0 ve öncesinin üstüne yeni sürüm kurulmaz: uygulamadan yedek al, uygulamayı kaldır, yenisini kur, yedeği geri yükle.
+
 `npx expo run:android` ile kurulan uygulama başka bir anahtarla imzalıdır. Releases'teki dosya onun üstüne kurulmaz; önce uygulamadan yedek al, uygulamayı kaldır, yenisini kur, yedeği geri yükle.
 
 ### GitHub'da derlemek istersen
