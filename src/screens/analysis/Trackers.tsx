@@ -19,11 +19,11 @@ export function Card30({ r }: { r: TrackerReport }) {
   const floor = close ? min - Math.max((max - min) * 0.4, max * 0.002) : 0;
   const unit = r.t.birim ? ` ${r.t.birim}` : '';
   const was = r.before === null ? '' : yes ? ` Önceki 30 günde ${decimal(r.before, 0)}.` : ` Önceki 30 günün ortalaması ${decimal(r.before)}${unit}.`;
-  const text = yes ? `Son 30 günde ${r.count} gün.${was}` : `Ortalama ${decimal(r.avg)}${unit}, ${r.count} kayıt.${was}`;
+  const text = yes ? `Son 30 günde ${r.count} gün.${was}` : r.count === 1 ? `Tek kayıt, ${decimal(max, 2)}${unit}.${was}` : `Ortalama ${decimal(r.avg)}${unit}, ${r.count} kayıt.${was}`;
   return (
     <ChartCard title={r.t.ad} text={text} small>
       <View {...hidden} style={{ gap: 4 }}>
-        {close && <Txt size={14} mut>En yüksek {decimal(max, 2)}, en düşük {decimal(min, 2)}{unit}</Txt>}
+        {close && max > min && <Txt size={14} mut>En yüksek {decimal(max, 2)}, en düşük {decimal(min, 2)}{unit}</Txt>}
         <View style={{ height: yes ? 18 : H, flexDirection: 'row', alignItems: 'flex-end', gap: 2 }}>
           {r.days.map((x) => {
             const share = x.v === undefined || max === floor ? 1 : (x.v - floor) / (max - floor);
