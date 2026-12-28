@@ -6,6 +6,8 @@ export type Pain = 0 | 1 | 2 | 3;
 export type Mood = 1 | 2 | 3 | 4 | 5;
 export type Energy = 1 | 2 | 3;
 export type Move = 'her' | 'az' | 'yok';
+export type Discharge = 'kuru' | 'yapis' | 'krem' | 'akici' | 'farkli';
+export type Intimacy = 'yok' | 'korun' | 'acik';
 
 /** Bir günün kaydı. Yazılmayan alan hiç bulunmaz; "yok" ile "yazılmadı" ayrı şeylerdir. */
 export type DayLog = {
@@ -16,6 +18,14 @@ export type DayLog = {
   e?: Energy;
   /** Bebeğin hareketleri. */
   h?: Move;
+  /** Akıntı ve cinsellik. */
+  a?: Discharge;
+  c?: Intimacy;
+  /** Ölçüler: uyku (saat), su (bardak), kilo (kg), bazal ısı (°C). */
+  u?: number;
+  s?: number;
+  w?: number;
+  b?: number;
   /** Belirtiler, duygular, etkenler. */
   x?: string[];
   d?: string[];
@@ -29,7 +39,9 @@ export type DayLog = {
 };
 export type Log = Record<Day, DayLog>;
 /** Tek seçimli sorular ve birden çok seçilebilen listeler. */
-export type Ask = 'f' | 'p' | 'm' | 'e' | 'h';
+export type Ask = 'f' | 'p' | 'm' | 'e' | 'h' | 'a' | 'c';
+/** Sayıyla yazılan hazır ölçüler. */
+export type Num = 'u' | 's' | 'w' | 'b';
 export type Many = 'x' | 'd' | 'k';
 export type ListName = 'bel' | 'belG' | 'duy' | 'etk';
 
@@ -78,6 +90,8 @@ export type Settings = {
   kurulum: boolean;
 };
 export type Plan = {
+  /** Hazır listelerin sürümü; yeni eklenen belirtiler eski kayda bir kez katılır. */
+  v: number;
   /** İlk ekran geçildi. */
   basladi: boolean;
   /** Ortalamaya katılmayan döngülerin ilk günleri. */

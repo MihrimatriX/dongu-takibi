@@ -43,12 +43,12 @@ jobs:
       - name: APK
         working-directory: android
         run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -Pexpo.useLegacyPackaging=true
-      - run: mv android/app/build/outputs/apk/release/app-release.apk dongu-takibi.apk
+      - run: mv android/app/build/outputs/apk/release/app-release.apk nar.apk
       - uses: actions/upload-artifact@v7
         with:
-          name: dongu-takibi-apk
+          name: nar-apk
           path: |
-            dongu-takibi.apk
+            nar.apk
             notlar.md
           if-no-files-found: error
 
@@ -65,7 +65,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: dongu-takibi-apk
+          name: nar-apk
       - name: İmzala
         id: imza
         env:
@@ -79,8 +79,8 @@ jobs:
           umask 077
           printf '%s' "$ANAHTAR" | base64 -di > "$RUNNER_TEMP/imza.p12"
           arac="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner"
-          dosya="dongu-takibi-$SURUM.apk"
-          "$arac" sign --ks "$RUNNER_TEMP/imza.p12" --ks-type PKCS12 --ks-key-alias dongu --ks-pass env:SIFRE --out "$dosya" dongu-takibi.apk
+          dosya="nar-$SURUM.apk"
+          "$arac" sign --ks "$RUNNER_TEMP/imza.p12" --ks-type PKCS12 --ks-key-alias dongu --ks-pass env:SIFRE --out "$dosya" nar.apk
           rm "$RUNNER_TEMP/imza.p12"
           "$arac" verify --print-certs "$dosya"
           sha256sum "$dosya" | tee "$dosya.sha256"
@@ -90,4 +90,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "v$SURUM" "dongu-takibi-$SURUM.apk" "dongu-takibi-$SURUM.apk.sha256" --target "$GITHUB_SHA" --title "Döngü takibi $SURUM" --notes-file notlar.md --latest
+        run: gh release create "v$SURUM" "nar-$SURUM.apk" "nar-$SURUM.apk.sha256" --target "$GITHUB_SHA" --title "Nar $SURUM" --notes-file notlar.md --latest

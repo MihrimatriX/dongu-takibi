@@ -28,7 +28,7 @@ export function planReminders(c: Calc, now = new Date(), limit = 60): Reminder[]
   if (!plan.basladi) return [];
   const rare: Line[] = [];
   const daily: Line[] = [];
-  if (!plan.geb && s.regl && c.cycle.next) {
+  if (!plan.geb && s.regl && c.cycle.next && !c.cycle.next.guess) {
     for (const start of c.cycle.next.starts) rare.push({ n: start - s.gun, minute: s.saat, title: 'Reglin yaklaşıyor', body: `Yaklaşık ${s.gun} gün kaldı.` });
   }
   if (!plan.geb && s.uyari) {

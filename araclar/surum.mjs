@@ -115,7 +115,7 @@ await run('gradle', `"${join(work, 'android', win ? 'gradlew.bat' : 'gradlew')}"
 step('İmzalanıyor');
 const out = join(root, 'dist');
 mkdirSync(out, { recursive: true });
-const name = `dongu-takibi-${version}${archs === PHONES ? '' : `-${archs}`}.apk`;
+const name = `nar-${version}${archs === PHONES ? '' : `-${archs}`}.apk`;
 const apk = join(out, name);
 const jar = (...args) => execFileSync(join(java, 'bin', win ? 'java.exe' : 'java'), ['-jar', join(tools, 'lib', 'apksigner.jar'), ...args], { encoding: 'utf8', env: { ...process.env, SIFRE: pass } });
 jar('sign', '--ks', keyFile, '--ks-type', 'PKCS12', '--ks-key-alias', 'dongu', '--ks-pass', 'env:SIFRE', '--v4-signing-enabled', 'false', '--out', apk, join(work, 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk'));
@@ -131,6 +131,6 @@ if (trial) {
   step('Bitti. Deneme olduğu için yayınlanmadı.');
 } else {
   step('GitHub Releases’e konuyor');
-  console.log(execFileSync('gh', ['release', 'create', `v${version}`, apk, `${apk}.sha256`, '--target', sha, '--title', `Döngü takibi ${version}`, '--notes-file', notes, '--latest'], { cwd: root, encoding: 'utf8' }).trim());
+  console.log(execFileSync('gh', ['release', 'create', `v${version}`, apk, `${apk}.sha256`, '--target', sha, '--title', `Nar ${version}`, '--notes-file', notes, '--latest'], { cwd: root, encoding: 'utf8' }).trim());
   step('Bitti.');
 }

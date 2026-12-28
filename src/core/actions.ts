@@ -1,8 +1,8 @@
 import { bled } from './cycle';
-import { ASK, isMany, LIMIT, nameOf, USUAL_MAX, USUAL_MIN } from './lists';
+import { ASK, isMany, LIMIT, nameOf, NUMS, USUAL_MAX, USUAL_MIN } from './lists';
 import { dayIn, newPregnancy, startOf, START_MAX, TERM } from './pregnancy';
 import { lower } from './text';
-import type { Ask, Data, Day, DayLog, Flow, ListName, Log, Many, Med, PastPregnancy, Plan, Pregnancy, Settings, Tracker, Visit } from './types';
+import type { Ask, Data, Day, DayLog, Flow, ListName, Log, Many, Med, Num, PastPregnancy, Plan, Pregnancy, Settings, Tracker, Visit } from './types';
 
 /* Kayıt hiç yerinde değişmez; her işlem yeni bir kayıt döndürür. Boş alan ve boş gün saklanmaz. */
 
@@ -29,6 +29,23 @@ export const askText = <K extends Ask>(k: K, v: NonNullable<DayLog[K]>, on: bool
 export const toggleMany = (d: Data, n: Day, f: Many, x: string): Data => setDay(d, n, { [f]: toggled(d.log[n]?.[f], x) });
 export const setNote = (d: Data, n: Day, text: string): Data => setDay(d, n, { n: text.trim() ? text.slice(0, LIMIT.note) : undefined });
 export const toggleTaken = (d: Data, n: Day, id: string): Data => setDay(d, n, { t: toggled(d.log[n]?.t, id) });
+/** Hazır ölçü; sınırın dışına çıkmaz, adımların küsuratı birikmez. */
+export function setNum(d: Data, n: Day, k: Num, v: number | null): Data {
+  const { min, max, digits } = NUMS[k];
+  return setDay(d, n, { [k]: v === null ? undefined : Number(Math.min(max, Math.max(min, v)).toFixed(digits)) });
+}
+/** En son yazılan değer; kilo ve ısı her gün baştan yazılmasın. */
+export function lastNum(d: Data, n: Day, k: Num): number | undefined {
+  for (let i = n; i > n - 120; i--) if (d.log[i]?.[k] !== undefined) return d.log[i]![k];
+  return undefined;
+}
+/** Artı ve eksi: o gün boşsa en son değerden, o da yoksa hazır değerden başlar. */
+export function stepNum(d: Data, n: Day, k: Num, by: -1 | 1): Data {
+  const now = d.log[n]?.[k];
+  if (now === undefined) return setNum(d, n, k, (k === 's' ? undefined : lastNum(d, n, k)) ?? NUMS[k].start);
+  const next = now + by * NUMS[k].step;
+  return setNum(d, n, k, k === 's' && next <= 0 ? null : next);
+}
 export function setTracked(d: Data, n: Day, id: string, v: number | null): Data {
   const o = { ...d.log[n]?.o };
   if (v === null) delete o[id];

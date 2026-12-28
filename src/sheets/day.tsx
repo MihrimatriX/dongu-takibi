@@ -8,8 +8,9 @@ import { CHECKUPS, checkupRange, dayIn, inPast, isPregnantDay, weeksText } from 
 import type { Day } from '../core/types';
 import { edit, openSheet, useStore, type Sheet } from '../store';
 import { Button, Notice, Txt } from '../ui/base';
-import { Chips } from '../ui/Chips';
+import { Chips, SymptomChips } from '../ui/Chips';
 import { Input } from '../ui/Field';
+import { hasMeasures, Measures } from '../ui/Measures';
 import { NoteBox } from '../ui/NoteBox';
 import { Panel } from '../ui/Panel';
 import { PickerField } from '../ui/PickerField';
@@ -75,7 +76,8 @@ export function DaySheet({ n, back }: { n: Day; back?: Sheet }) {
   return (
     <Panel title={titleOf(n)} sub={placeOf(calc, n)} back={back} footer={<Button title="Tamam" onPress={() => openSheet(back ?? null)} id="tamam" />}>
       <Questions n={n} back={here} />
-      <Chips n={n} list={plan.geb && isPregnantDay(plan, n) ? 'belG' : 'bel'} title="Belirtiler" placeholder="Kendi belirtin" />
+      <SymptomChips n={n} list={plan.geb && isPregnantDay(plan, n) ? 'belG' : 'bel'} />
+      {hasMeasures(plan.ayar.kapali) && <View style={{ gap: 8 }}><Txt w={600} size={19} accessibilityRole="header">Ölçüler</Txt><Measures n={n} /></View>}
       {plan.ilac.length > 0 && <View style={{ gap: 8 }}><Txt w={600}>İlaç ve vitaminler</Txt><MedRows n={n} /></View>}
       {plan.takip.length > 0 && <View style={{ gap: 8 }}><Txt w={600}>Kendi takiplerin</Txt><TrackerRows n={n} /></View>}
       <NoteBox n={n} title="Not" />
@@ -105,7 +107,7 @@ export function LengthSheet() {
       <Txt mut>Bir reglin ilk gününden sonrakinin ilk gününe kadar geçen süre.</Txt>
       <Input value={len} onChangeText={(x) => { setLen(x); setError(''); }} onSubmitEditing={save} keyboardType="number-pad" maxLength={2} placeholder="Örneğin 28" accessibilityLabel="Döngün genelde kaç gün sürüyor" returnKeyType="done" testID="uzunluk" />
       {!!error && <Txt w={600} size={15} accessibilityLiveRegion="polite">{error}</Txt>}
-      <Txt mut size={15}>Üç döngü kaydından sonra bunun yerine kendi ortalaman kullanılır.</Txt>
+      <Txt mut size={15}>Boş bırakırsan 28 gün varsayılır. Üç döngü kaydından sonra bunun yerine kendi ortalaman kullanılır.</Txt>
     </Panel>
   );
 }

@@ -83,7 +83,7 @@ export function PinSheet({ step, back }: { step: 'new' | 'off' | 'change'; back?
 }
 
 /* ---------- yedek ---------- */
-const fileName = () => `dongu-yedek-${iso(getState().today)}.json`;
+const fileName = () => `nar-yedek-${iso(getState().today)}.json`;
 function Secret({ value, onChange, label, id }: { value: string; onChange: (x: string) => void; label: string; id: string }) {
   return (
     <Group title={label}>
@@ -145,7 +145,7 @@ export function BackupSheet({ back }: { back?: Sheet }) {
     </Panel>
   );
 }
-const WRONG = 'Bu dosya Döngü takibi yedeği gibi görünmüyor.';
+const WRONG = 'Bu dosya Nar yedeği gibi görünmüyor.';
 export function RestoreSheet({ back }: { back?: Sheet }) {
   const T = useStore((s) => s.today);
   const full = useStore((s) => s.data.plan.basladi && !s.demo);
@@ -269,7 +269,9 @@ export function AboutSheet({ back }: { back?: Sheet }) {
       <Txt>Regl, evre ve doğurganlık tahminleri kendi geçmişinin ortalamasından hesaplanır. Korunma yöntemi olarak kullanılamaz ve teşhis koymaz.</Txt>
       <Txt w={600}>Hamilelik bilgilerinin kaynağı</Txt>
       <Txt>Kontroller ve uyarı işaretleri: Sağlık Bakanlığı Doğum Öncesi Bakım Yönetim Rehberi (2018). Haftalık gelişim: Better Health Victoria. Bebeğin hareketleri: NHS.</Txt>
-      <Txt mut size={15}>Sürüm {app.expo.version}</Txt>
+      <Txt w={600}>Rehber yazılarının kaynağı</Txt>
+      <Txt>Döngü, kanama, ağrı, PMS, akıntı ve doğurganlık: NHS’in ilgili sayfaları (nhs.uk). Her yazının kaynağı kendi sonunda yazar.</Txt>
+      <Txt mut size={15}>Nar, sürüm {app.expo.version}</Txt>
     </Panel>
   );
 }

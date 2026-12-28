@@ -1,6 +1,7 @@
 import { PHASE_IDS, phasesOf, tracesOf, type Cycle, type PhaseId } from './cycle';
 import { countNames } from './mood';
-import type { Data, Day, DayLog, Log, Tracker } from './types';
+import { NUMS } from './lists';
+import type { Data, Day, DayLog, Log, Num, Tracker } from './types';
 
 export type Measure = 'p' | 'm' | 'e';
 /** Kayıt yoksa undefined, varsa o gün zor muydu. */
@@ -85,8 +86,10 @@ export type TrackerReport = {
   /** Önceki 30 günün ortalaması ya da sayısı; kayıt yoksa null. */
   before: number | null;
 };
-export function trackerReport(log: Log, t: Tracker, T: Day): TrackerReport | null {
-  const read = (a: Day, b: Day) => Array.from({ length: b - a + 1 }, (_, i) => ({ n: a + i, v: log[a + i]?.o?.[t.id] }));
+export const trackerReport = (log: Log, t: Tracker, T: Day) => reportOf(t, T, (n) => log[n]?.o?.[t.id]);
+export const numReport = (log: Log, k: Num, T: Day) => reportOf({ id: k, ad: NUMS[k].title, tur: 'sayi', birim: NUMS[k].unit }, T, (n) => log[n]?.[k]);
+function reportOf(t: Tracker, T: Day, at: (n: Day) => number | undefined): TrackerReport | null {
+  const read = (a: Day, b: Day) => Array.from({ length: b - a + 1 }, (_, i) => ({ n: a + i, v: at(a + i) }));
   const values = (l: { v: number | undefined }[]) => l.flatMap((x) => (x.v === undefined ? [] : [x.v]));
   const mean = (l: number[]) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0);
   const days = read(T - 29, T);

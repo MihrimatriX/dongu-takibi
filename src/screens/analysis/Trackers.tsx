@@ -8,7 +8,7 @@ import { ChartCard, hidden } from '../../ui/charts';
 import { useTheme } from '../../ui/theme';
 
 const H = 74;
-function Card30({ r }: { r: TrackerReport }) {
+export function Card30({ r }: { r: TrackerReport }) {
   const t = useTheme();
   const yes = r.t.tur === 'var';
   const values = r.days.flatMap((x) => (x.v === undefined ? [] : [x.v]));
@@ -49,7 +49,7 @@ export function TrackerAnalysis() {
         const r = trackerReport(log, k, T);
         return r ? <Card30 key={k.id} r={r} /> : <ChartCard key={k.id} title={k.ad} text="Son 30 günde kayıt yok." small />;
       })}
-      <Button kind="soft" title="Takiplerini düzenle" onPress={() => openSheet({ kind: 'trackers' })} id="takip-duzenle" />
+      <Button kind="soft" title={list.length ? 'Takiplerini düzenle' : 'Kendi takibini ekle'} onPress={() => openSheet({ kind: 'trackers' })} id="takip-duzenle" />
     </>
   );
 }

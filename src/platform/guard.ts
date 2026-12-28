@@ -16,7 +16,7 @@ export const canUseBody = async () => {
 export const askBody = async (): Promise<boolean> => {
   try {
     const answer = await Auth.authenticateAsync({
-      promptMessage: 'Döngü takibi', cancelLabel: 'Şifreyi yaz', fallbackLabel: '', disableDeviceFallback: true, requireConfirmation: false,
+      promptMessage: 'Nar', cancelLabel: 'Şifreyi yaz', fallbackLabel: '', disableDeviceFallback: true, requireConfirmation: false,
     });
     return answer.success;
   } catch {

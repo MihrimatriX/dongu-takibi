@@ -9,7 +9,7 @@ import type { Calc } from '../core/calc';
 import type { Day } from '../core/types';
 import * as touch from '../platform/touch';
 import { edit, openSheet, say, setMonth, setSettings, useStore } from '../store';
-import { Button, Card, LinkButton, Tap, TIGHT, Txt } from '../ui/base';
+import { Button, Card, LinkButton, RowButton, Tap, TIGHT, Txt } from '../ui/base';
 import { ChartCard, DayRows, Stats } from '../ui/charts';
 import { MonthGrid, MonthHead, monthAt } from '../ui/MonthGrid';
 import type { Theme } from '../ui/palette';
@@ -45,7 +45,7 @@ export function dayView(c: Calc, n: Day) {
   ].filter(Boolean).join(', ');
   return { mark, week, visit: visits.length > 0, bar: checkup || !!fertile, peak: fertile === 2, written, today: n === T, text };
 }
-const paint = (t: Theme, m: Mark) =>
+export const paint = (t: Theme, m: Mark) =>
   ({
     dolu: { backgroundColor: t.acc, borderColor: t.acc },
     leke: { backgroundColor: t.soft, borderColor: t.soft },
@@ -169,6 +169,7 @@ export function Calendar() {
           {!p && <Button kind="soft" title="Regl günlerini işaretle" onPress={() => setMarking(true)} id="isaretle" />}
           {!p && <NextPeriods />}
           <MonthSummary month={month} />
+          <Card><RowButton icon="defter" first title="Günlük" sub="Bütün kayıtların, notların ve arama" onPress={() => openSheet({ kind: 'journal' })} id="gunluk" /></Card>
           <Txt mut>{p ? 'Gelecek bir güne dokunup randevu ekleyebilirsin. Geçmiş günlerin kaydı da buradan düzelir.' : 'Geçmiş bir güne dokunup kaydını düzeltebilirsin. Tahmin hemen yenilenir.'}</Txt>
           {!p && !plan.ayar.dogurgan && !plan.ayar.hormon && <LinkButton title="Doğurgan günleri de göster" onPress={() => setSettings({ dogurgan: true })} id="dogurgan-ac" />}
         </>

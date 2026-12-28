@@ -1,6 +1,7 @@
 import { fromIso, iso } from './date';
-import { ASK, CARDS, COLORS, emptyPlan, HIDEABLE, LIMIT, MODES, USUAL_MAX, USUAL_MIN } from './lists';
+import { ASK, CARDS, COLORS, emptyPlan, HIDEABLE, LIMIT, LISTS_VERSION, MODES, NEW_PREGNANT, NEW_SYMPTOMS, NUM_IDS, NUMS, USUAL_MAX, USUAL_MIN } from './lists';
 import { newPregnancy, startOf } from './pregnancy';
+import { lower } from './text';
 import type { Ask, Data, Day, DayLog, Log, Many, Med, PastPregnancy, Plan, Pregnancy, Settings, Tracker } from './types';
 
 /*
@@ -28,7 +29,7 @@ const mustDay = (x: unknown): Day => {
 export const encodeDays = (log: Log): Json =>
   Object.fromEntries(Object.keys(log).map(Number).sort((a, b) => a - b).map((n) => [iso(n), log[n]]));
 
-const ASKS: Ask[] = ['f', 'p', 'm', 'e', 'h'];
+const ASKS: Ask[] = ['f', 'p', 'm', 'e', 'h', 'a', 'c'];
 const MANY: Many[] = ['x', 'd', 'k'];
 /** İlk ekran örneğindeki dört ruh hali. */
 const OLD_MOOD: Record<string, [number, string?]> = { iyi: [4], sakin: [4, 'Sakin'], gergin: [2, 'Gergin'], uzgun: [2, 'Üzgün'] };
@@ -46,6 +47,10 @@ function decodeDay(raw: unknown): DayLog | null {
   for (const k of MANY) {
     const l = labels(g[k]);
     if (l.length) out[k] = l;
+  }
+  for (const k of NUM_IDS) {
+    const v = g[k];
+    if (typeof v === 'number' && v >= NUMS[k].min && v <= NUMS[k].max) out[k] = v;
   }
   const note = typeof g.n === 'string' ? g.n.slice(0, LIMIT.note) : '';
   if (note.trim()) out.n = note;
@@ -117,11 +122,16 @@ function decodeTrackers(x: unknown): Tracker[] {
   }
   return out;
 }
-/** Kayıtlı sıra korunur; sonradan eklenen kart sona gelir. */
+/** Kayıtlı sıra korunur; sonradan eklenen kart hazır sıradaki komşusunun ardına, komşusu yoksa sona gelir. */
 const orderOf = (x: unknown) => {
   const all: string[] = CARDS.map((c) => c[0]);
   const known = [...new Set(list(x).filter((v): v is string => all.includes(v as string)))];
-  return [...known, ...all.filter((v) => !known.includes(v))];
+  all.forEach((v, i) => {
+    if (known.includes(v)) return;
+    const at = known.indexOf(all[i - 1] ?? '');
+    known.splice(at < 0 ? known.length : at + 1, 0, v);
+  });
+  return known;
 };
 function decodeSettings(x: unknown): Settings {
   const out = emptyPlan().ayar;
@@ -148,6 +158,12 @@ export function decodePlan(x: unknown): Plan {
   for (const k of ['haric', 'dahil'] as const) out[k] = list(x[k]).flatMap((v) => fromIso(v) ?? []);
   out.tipik = typical(x.tipik);
   for (const k of ['bel', 'belG', 'duy', 'etk'] as const) if (Array.isArray(x[k])) out[k] = labels(x[k]);
+  /* Kişinin kaldırdıkları geri gelmez: yeni belirtiler yalnız bir kez, eski kayıt ilk okunduğunda katılır. */
+  if (!(typeof x.v === 'number' && x.v >= LISTS_VERSION)) {
+    const join = (have: string[], more: string[]) => [...have, ...more.filter((m) => !have.some((h) => lower(h) === lower(m)))].slice(0, LIMIT.list);
+    out.bel = join(out.bel, NEW_SYMPTOMS);
+    out.belG = join(out.belG, NEW_PREGNANT);
+  }
   out.ilac = decodeMeds(x.ilac);
   out.takip = decodeTrackers(x.takip);
   out.geb = x.geb ? decodePregnancy(x.geb) : null;

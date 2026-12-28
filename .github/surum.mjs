@@ -30,7 +30,12 @@ app.expo.version = version;
 app.expo.android.versionCode = codeOf(next);
 writeFileSync('app.json', `${JSON.stringify(app, null, 2)}\n`);
 
-const changes = lines(git('log', '--no-merges', '--max-count=50', '--format=%s', last ? `${last}..HEAD` : 'HEAD'));
+/* Commit mesajında "- " ile başlayan satırlar varsa onlar, yoksa başlığı yazılır. */
+const changes = git('log', '--no-merges', '--max-count=50', '--format=%B%x00', last ? `${last}..HEAD` : 'HEAD').split('\0').flatMap((x) => {
+  const all = lines(x.trim());
+  const points = all.filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
+  return points.length ? points : all.slice(0, 1);
+});
 writeFileSync('notlar.md', [
   '## Değişenler',
   '',
@@ -38,7 +43,7 @@ writeFileSync('notlar.md', [
   '',
   '## Kurulum',
   '',
-  `Telefonunda \`dongu-takibi-${version}.apk\` dosyasını indirip aç. Android 7.0 ve sonrası gerekir. Üstüne kurulur, kayıtların durur; yine de önce yedek al.`,
+  `Telefonunda \`nar-${version}.apk\` dosyasını indirip aç. Android 7.0 ve sonrası gerekir. Üstüne kurulur, kayıtların durur; yine de önce yedek al.`,
   '',
 ].join('\n'));
 

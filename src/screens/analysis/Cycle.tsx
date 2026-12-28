@@ -7,10 +7,11 @@ import type { Cycle, Round } from '../../core/cycle';
 import { PHASE_IDS, PHASES } from '../../core/cycle';
 import { fmtRange } from '../../core/date';
 import { decimal } from '../../core/text';
-import { edit, useStore } from '../../store';
-import { FONT, Card, Head, LinkButton, Options, Txt } from '../../ui/base';
+import { edit, setView, useStore } from '../../store';
+import { FONT, Button, Card, Head, LinkButton, Options, Txt } from '../../ui/base';
 import { BarRow, ChartCard, hidden, Stats } from '../../ui/charts';
 import { useTheme } from '../../ui/theme';
+import { CheckCard, HabitCard, VersusCard } from './Insights';
 
 /** Son döngülerin uzunluğu bir eksen üzerinde; soluk bant tahminin aralığı. */
 function Strip({ c }: { c: Cycle }) {
@@ -173,16 +174,23 @@ export function CycleAnalysis({ show }: { show: (id: string) => boolean }) {
   if (!c.rounds.length)
     return (
       <>
-        <ChartCard title="Henüz tamamlanan döngü yok" text="İkinci reglini kaydettiğinde ilk döngün burada görünür." />
+        {show('kar') && <CheckCard c={c} />}
+        <ChartCard title="Henüz tamamlanan döngü yok" text="İkinci reglini kaydettiğinde ilk döngün burada görünür. Eskileri hatırlıyorsan Takvim’den ekleyebilirsin, tahmin hemen düzelir.">
+          <Button kind="soft" title="Geçmiş regl günlerini ekle" onPress={() => setView('takvim')} id="gecmis-ekle" />
+        </ChartCard>
+        {show('kry') && <HabitCard />}
         {show('isi') && <HeatCard />}
       </>
     );
   return (
     <>
+      {show('kar') && <CheckCard c={c} />}
       {show('ort') && <AverageCard c={c} />}
+      {show('krs') && <VersusCard c={c} />}
       {show('gec') && <PastCard c={c} />}
       {show('evr') && !hormone && hasShares(c, log) && <PhaseCard c={c} />}
       {show('isi') && <HeatCard />}
+      {show('kry') && <HabitCard />}
       {show('nas') && (
         <ChartCard title="Tahmin nasıl yapılıyor?">
           <Txt size={16}>Son reglinin ilk gününe ortalama döngü uzunluğun ekleniyor. Aralığın genişliğini değişkenlik belirliyor. Ortalamadan çıkardığın döngüler ve leke günleri kullanılmıyor.</Txt>

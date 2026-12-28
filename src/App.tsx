@@ -9,6 +9,7 @@ import { clearShown } from './platform/notify';
 import { refreshWidget } from './platform/widget';
 import { Analysis } from './screens/Analysis';
 import { Calendar } from './screens/Calendar';
+import { Guide } from './screens/Guide';
 import { LockScreen } from './screens/LockScreen';
 import { Settings } from './screens/Settings';
 import { Today } from './screens/Today';
@@ -28,10 +29,11 @@ const TABS: Tab<ViewName>[] = [
   { view: 'bugun', title: 'Bugün', icon: 'bugun' },
   { view: 'takvim', title: 'Takvim', icon: 'takvim' },
   { view: 'analiz', title: 'Analiz', icon: 'analiz' },
+  { view: 'rehber', title: 'Rehber', icon: 'kitap' },
   { view: 'ayar', title: 'Ayarlar', icon: 'ayar' },
 ];
 const SCREENS: Record<ViewName, () => ReactNode> = {
-  bugun: () => <Today />, takvim: () => <Calendar />, analiz: () => <Analysis />, ayar: () => <Settings />,
+  bugun: () => <Today />, takvim: () => <Calendar />, analiz: () => <Analysis />, rehber: () => <Guide />, ayar: () => <Settings />,
 };
 
 function DemoBar() {

@@ -1,24 +1,29 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useMemo, type ReactNode } from 'react';
 import { View } from 'react-native';
 import * as A from '../core/actions';
-import { comingUp, offsetText, PHASES, type Cycle, type PhaseNow } from '../core/cycle';
+import { ASSUMED, comingUp, offsetText, PHASES, type Cycle, type PhaseNow } from '../core/cycle';
 import { fmtDay, fmtRange, fmtWeekday, SHORT_DAYS, weekIndex } from '../core/date';
+import { habitOf, quickSymptoms, sameDay } from '../core/insight';
 import { moodName, ONLY_CYCLE, ONLY_PREGNANT, type CardId } from '../core/lists';
 import { hasPin } from '../core/lock';
 import { longLow } from '../core/mood';
-import { dayIn, nextUp, TERM, trimester, weekOf, weeksText } from '../core/pregnancy';
+import { dayIn, isPregnantDay, nextUp, TERM, trimester, weekOf, weeksText } from '../core/pregnancy';
 import { hasReminders } from '../core/reminders';
 import { greeting, listing } from '../core/text';
 import type { Day, Pregnancy } from '../core/types';
 import * as touch from '../platform/touch';
 import { hasWidgets } from '../platform/widget';
 import { edit, lockNow, openSheet, setSettings, useStore } from '../store';
-import { Badge, Button, Card, Face, Head, Icon, IconButton, LinkButton, Notice, ROUND, RowButton, Tap, TIGHT, Txt } from '../ui/base';
+import { Badge, Button, Card, Face, Head, Icon, IconButton, LinkButton, Notice, Options, ROUND, RowButton, Tap, TIGHT, Txt } from '../ui/base';
 import { ChartCard, DayRows, Parts, Stats, type Stat } from '../ui/charts';
 import { Growth } from '../ui/Growth';
+import { hasMeasures, Measures } from '../ui/Measures';
 import { Questions } from '../ui/Questions';
 import { RingView } from '../ui/RingView';
 import { useTheme } from '../ui/theme';
+import { TipRow } from '../ui/Tips';
+import { WeekStrip } from '../ui/WeekStrip';
+import { EntryRow } from '../sheets/journal';
 import { LowNotice } from '../sheets/day';
 import { PhoneLimits } from '../sheets/reminders';
 import { MedRows, TrackerRows } from '../ui/Trackers';
@@ -28,13 +33,22 @@ function Top() {
   const name = useStore((s) => s.data.plan.ayar.ad);
   const hour = useStore((s) => s.hour);
   const pin = useStore((s) => hasPin(s.lock) && !s.demo);
+  const t = useTheme();
+  const log = useStore((s) => s.data.log);
+  const streak = useMemo(() => habitOf(log, T).streak, [log, T]);
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
       <View style={{ flex: 1 }}>
         {!!name && <Txt w={500}>{greeting(hour)} {name}</Txt>}
         <Txt size={32} line={38} w={700} accessibilityRole="header">{fmtDay(T)}</Txt>
         <Txt mut>{fmtWeekday(T)}</Txt>
       </View>
+      {streak > 2 && (
+        <View accessible accessibilityLabel={`${streak} gündür üst üste yazıyorsun`} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 36, borderRadius: 18, paddingHorizontal: 12, backgroundColor: t.card }}>
+          <Icon name="alev" size={18} color={t.acc} />
+          <Txt size={15} w={600} c={t.acc} maxFontSizeMultiplier={TIGHT}>{streak} gün</Txt>
+        </View>
+      )}
       {pin && <IconButton name="kilit" label="Şimdi kilitle" fill onPress={lockNow} id="kilitle" />}
     </View>
   );
@@ -89,6 +103,7 @@ function PhaseBox({ p, T }: { p: PhaseNow; T: Day }) {
 function CycleHero() {
   const calc = useStore((s) => s.calc);
   const { cycle: c, summary: s, T, data } = calc;
+  const strip = !data.plan.ayar.kapali.includes('serit');
   const phase = data.plan.ayar.kapali.includes('evre') ? null : calc.phase();
   const fertile = calc.fertile().ranges.find((r) => r[1] >= T);
   if (!c.last && !c.waiting)
@@ -103,12 +118,14 @@ function CycleHero() {
   return (
     <Hero>
       <Top />
+      {strip && <WeekStrip />}
       <RingView ring={calc.ring()} label={`${c.waiting ? '' : `Döngünün ${c.day}. günü. `}${s.big} ${s.unit}. ${s.note}`}>
         <Middle big={s.big} words={s.words} lead={s.unit} small={dayText} />
       </RingView>
       <View style={{ gap: 4 }}>
         <Txt center w={600}>{s.note}</Txt>
-        {!c.next && !c.waiting && <LinkButton title="Genelde kaç gün sürdüğünü yaz" onPress={() => openSheet({ kind: 'length' })} id="sure-yaz" style={{ alignSelf: 'center' }} />}
+        {c.next?.rough && <Txt center mut size={15}>{c.next.guess ? `Kaba tahmin, ${ASSUMED} günlük döngü varsayıldı.` : data.plan.tipik ? 'Kaba tahmin, söylediğin süreye göre.' : `Kaba tahmin, ${c.used.length} döngüne göre.`} Üç döngüde netleşir.</Txt>}
+        {!c.waiting && (!c.next || c.next.guess) && <LinkButton title="Genelde kaç gün sürdüğünü yaz" onPress={() => openSheet({ kind: 'length' })} id="sure-yaz" style={{ alignSelf: 'center' }} />}
         {c.waiting && !!data.plan.gebs.length && <LinkButton title="Takvimin bittiği günü düzelt" onPress={() => openSheet({ kind: 'pregnancyEnd' })} id="bitis-duzelt" style={{ alignSelf: 'center' }} />}
         {!!fertile && <Txt center mut size={15}>Doğurgan günler: {fmtRange(fertile[0], fertile[1])}</Txt>}
       </View>
@@ -147,6 +164,7 @@ function PregnancyHero({ g }: { g: Pregnancy }) {
 
 const CARDS: Record<CardId, () => ReactNode> = {
   hafta: () => <WeekCard />, sira: () => <NextCard />, yakin: () => <ComingCard />, ilac: () => <MedCard />, nasil: () => <HowCard />, takip: () => <TrackCard />,
+  oneri: () => <TipRow />, olcu: () => <MeasureCard />, gecen: () => <SameDayCard />,
 };
 function WeekCard() {
   const g = useStore((s) => s.data.plan.geb);
@@ -194,6 +212,39 @@ function TrackCard() {
   const some = useStore((s) => s.data.plan.takip.length > 0);
   return some ? <ChartCard title="Kendi takiplerin"><TrackerRows n={T} /></ChartCard> : null;
 }
+function MeasureCard() {
+  const T = useStore((s) => s.today);
+  const some = useStore((s) => hasMeasures(s.data.plan.ayar.kapali));
+  return some ? <ChartCard title="Günün ölçüleri" text="Artıya bas ya da sayıya dokunup yaz." small><Measures n={T} /></ChartCard> : null;
+}
+/** Önceki döngülerin aynı gününde yazdıkları. */
+function SameDayCard() {
+  const calc = useStore((s) => s.calc);
+  const list = useMemo(() => sameDay(calc.cycle, calc.data.log), [calc]);
+  if (!list.length) return null;
+  return (
+    <ChartCard title="Önceki döngülerinde bugün" text={`Döngünün ${calc.cycle.day}. gününde yazdıkların.`} small>
+      <View>{list.map((x, i) => <EntryRow key={x.n} x={x} first={!i} onPress={() => openSheet({ kind: 'day', n: x.n })} />)}</View>
+    </ChartCard>
+  );
+}
+/** En sık yazılan belirtiler, tek dokunuşla. */
+function QuickSymptoms() {
+  const T = useStore((s) => s.today);
+  const data = useStore((s) => s.data);
+  const list = data.plan[data.plan.geb && isPregnantDay(data.plan, T) ? 'belG' : 'bel'];
+  /* Dokundukça sıra değişip parmağın altından kaymasın: gün başındaki sıra durur. */
+  const names = useMemo(() => quickSymptoms(data, list, T), [T, list]);
+  const marked = data.log[T]?.x;
+  if (!names.length) return null;
+  const more = (marked ?? []).filter((x) => !names.includes(x));
+  return (
+    <View style={{ gap: 8 }}>
+      <Txt w={600} accessibilityRole="header">Belirtiler</Txt>
+      <Options id="hizli" label="Belirtiler" options={[...names, ...more].map((x) => [x, x] as const)} on={(x) => !!marked?.includes(x)} onPress={(x) => { touch.tap(); edit((d, n) => A.toggleMany(d, n, 'x', x)); }} />
+    </View>
+  );
+}
 /** Son yedi günün ruh hali, bugün en sağda. */
 function LastWeek() {
   const t = useTheme();
@@ -228,9 +279,10 @@ function HowCard() {
       {asksMood && longLow(log, T) && (
         <LowNotice />
       )}
-      <Questions n={T} />
+      <Questions n={T} brief />
+      <QuickSymptoms />
       {asksMood && <LastWeek />}
-      <LinkButton title={g?.x?.length || g?.n ? 'Belirti ve notu gör' : 'Belirti ya da not ekle'} onPress={() => openSheet({ kind: 'day', n: T })} id="fazla" />
+      <Button kind="soft" title={g?.n ? 'Notun ve bütün belirtiler' : 'Bütün belirtiler, akıntı ve not'} onPress={() => openSheet({ kind: 'day', n: T })} id="fazla" />
     </ChartCard>
   );
 }

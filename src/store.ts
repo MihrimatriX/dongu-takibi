@@ -11,12 +11,15 @@ import { askBody, digest, newSalt, setCurtain } from './platform/guard';
 import { storage } from './platform/storage';
 
 export type Toast = { id: number; text: string; undo?: () => void };
-export type View = 'bugun' | 'takvim' | 'analiz' | 'ayar';
+export type View = 'bugun' | 'takvim' | 'analiz' | 'rehber' | 'ayar';
 export type Tab = 'geb' | 'dongu' | 'duygu' | 'takip';
 export type Sheet = { back?: Sheet } & (
   | { kind: 'day'; n: Day }
   | { kind: 'mood'; n: Day }
   | { kind: 'week'; w: number }
+  | { kind: 'article'; id: string }
+  /** `q`: aranmakta olan söz; bir günden geri dönülünce durur. */
+  | { kind: 'journal'; q?: string }
   /** `n`: yeni randevu için hazır gelen gün. */
   | { kind: 'checkups'; n?: Day }
   | { kind: 'list'; list: ListName }

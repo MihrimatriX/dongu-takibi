@@ -10,7 +10,9 @@ import { useTheme } from './theme';
 
 /** O gün sorulacaklar; gizlenenler hariç. Kanama her zaman sorulur, tahmin ona dayanır. */
 export const asksFor = (plan: Plan, n: Day): Ask[] =>
-  (['f', 'm', 'p', 'e', ...(asksMovement(plan, n) ? ['h' as const] : [])] as Ask[]).filter((k) => k === 'f' || !plan.ayar.kapali.includes(k));
+  (['f', 'm', 'p', 'e', ...(asksMovement(plan, n) ? ['h' as const] : []), 'a', 'c'] as Ask[]).filter((k) => k === 'f' || !plan.ayar.kapali.includes(k));
+/** Bugün ekranında kısa tutulur; bunlar günün penceresinde sorulur. */
+const DEEP: Ask[] = ['a', 'c'];
 
 function pick<K extends Ask>(n: Day, k: K, v: NonNullable<DayLog[K]>) {
   touch.tap();
@@ -37,13 +39,13 @@ export function MoodRow({ n }: { n: Day }) {
 export const moodLine = (g: DayLog | undefined) => [g?.d?.join(', '), g?.k?.length ? `Etkileyen: ${g.k.join(', ')}` : ''].filter(Boolean).join('\n');
 
 /** `back`: duygu penceresi buradan açılırsa geri dönülecek yer. */
-export function Questions({ n, back }: { n: Day; back?: Sheet }) {
+export function Questions({ n, back, brief }: { n: Day; back?: Sheet; brief?: boolean }) {
   const plan = useStore((s) => s.data.plan);
   const g = useStore((s) => s.data.log[n]) ?? {};
   const feelings = moodLine(g);
   return (
     <>
-      {asksFor(plan, n).map((k) => (
+      {asksFor(plan, n).filter((k) => !brief || !DEEP.includes(k)).map((k) => (
         <View key={k} style={{ gap: 8 }}>
           <Txt w={600} accessibilityRole="header">{ASK[k].title}</Txt>
           {k === 'm' ? (
@@ -53,8 +55,9 @@ export function Questions({ n, back }: { n: Day; back?: Sheet }) {
               <LinkButton title={feelings ? 'Duyguları düzenle' : 'Ne hissettiğini ekle'} onPress={() => openSheet({ kind: 'mood', n, back })} id="duygu-ac" />
             </>
           ) : (
-            <Options id={`soru-${k}`} label={ASK[k].title} fit={ASK[k].options.length > 4} options={ASK[k].options as readonly (readonly [string | number, string])[]} on={(v) => g[k] === v} onPress={(v) => pick(n, k, v as never)} />
+            <Options id={`soru-${k}`} label={ASK[k].title} fit={k === 'f'} options={ASK[k].options as readonly (readonly [string | number, string])[]} on={(v) => g[k] === v} onPress={(v) => pick(n, k, v as never)} />
           )}
+          {k === 'a' && g.a === 'farkli' && <Notice>Rengi, kokusu ya da kıvamı değişen akıntı için bir sağlık uzmanına danışmak iyi olur.</Notice>}
           {warningsFor(plan, n, g, k).map((x) => <Notice key={x}>{x}</Notice>)}
         </View>
       ))}

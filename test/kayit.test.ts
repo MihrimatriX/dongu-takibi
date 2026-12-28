@@ -4,7 +4,7 @@ import * as A from '../src/core/actions';
 import { decodeBackup, encodeBackup } from '../src/core/codec';
 import { iso } from '../src/core/date';
 import { demoData } from '../src/core/demo';
-import { emptyPlan } from '../src/core/lists';
+import { CARDS, emptyPlan, NEW_SYMPTOMS, SYMPTOMS } from '../src/core/lists';
 import { BACKUP_DAY, eraseData, loadData, LOCK, saveData } from '../src/core/save';
 import type { Data } from '../src/core/types';
 import { memory, T } from './ortak';
@@ -92,11 +92,11 @@ test('alanlar tek tek denetlenir', () => {
   });
   const { plan, log } = loadData(store).data;
   assert.equal(plan.tipik, 0);
-  assert.deepEqual(plan.bel, ['a', 'x'.repeat(24)]);
+  assert.deepEqual(plan.bel, ['a', 'x'.repeat(24), ...NEW_SYMPTOMS]);
   assert.deepEqual(plan.ilac, [{ id: 'ok', ad: 'Demir', saat: 1260, hat: false }]);
   assert.deepEqual([plan.ayar.renk, plan.ayar.gun, plan.ayar.saat, plan.ayar.ad.length], ['gul', 2, 1200, 20]);
   assert.equal(plan.ayar.sira[0], 'takip');
-  assert.equal(new Set(plan.ayar.sira).size, 6);
+  assert.deepEqual([...plan.ayar.sira].sort(), CARDS.map((x) => x[0]).sort());
   assert.deepEqual(plan.ayar.kapali, ['evre']);
   assert.deepEqual(log, { [T - 22]: { p: 2, m: 2, d: ['Gergin'], t: ['ok'], o: { a: 3 } } });
 });
@@ -126,7 +126,7 @@ test('yedek: yabancı ya da bozuk dosya reddedilir', () => {
 test('listeler: aynı ad iki kez girmez, sınırda durur, kaldırınca eski kayıt kalır', () => {
   let d: Data = { plan: emptyPlan(), log: {} };
   d = A.addName(d, 'bel', ' baş AĞRISI ', T) as Data;
-  assert.equal(d.plan.bel.length, 6);
+  assert.equal(d.plan.bel.length, SYMPTOMS.length);
   assert.deepEqual(d.log[T]!.x, ['Baş ağrısı']);
   d = A.addName(d, 'bel', 'Baş ağrısı', T) as Data;
   assert.deepEqual(d.log[T]!.x, ['Baş ağrısı']);
@@ -134,7 +134,7 @@ test('listeler: aynı ad iki kez girmez, sınırda durur, kaldırınca eski kay�
   for (let i = 0; d.plan.etk.length < 30; i++) d = A.addName(d, 'etk', `e${i}`) as Data;
   assert.match(A.addName(d, 'etk', 'taşan') as string, /dolu/);
   d = A.removeName(d, 'bel', 'Baş ağrısı');
-  assert.deepEqual([d.plan.bel.length, d.log[T]!.x], [5, ['Baş ağrısı']]);
+  assert.deepEqual([d.plan.bel.length, d.log[T]!.x], [SYMPTOMS.length - 1, ['Baş ağrısı']]);
 });
 test('ilaç ve takip: işaretle, geri al, kaldırınca günlerden de çıkar', () => {
   let d: Data = { plan: emptyPlan(), log: {} };

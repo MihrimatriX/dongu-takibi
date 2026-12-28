@@ -13,7 +13,7 @@ const ABOUT: Record<Name, { title: string; text: string; width: number; height: 
   Ilac: { title: 'Günün hatırlatmaları', text: 'İlaç ve vitaminlerin. Düğmesinden işaretlersin.', width: 260, height: 160 },
   Duygu: { title: 'Bugün nasılsın?', text: 'Beş yüzden birine dokun, bugüne yazılır.', width: 300, height: 104 },
 };
-const HOW = 'Ana ekranında boş bir yere uzun bas, Widget’lar içinden Döngü takibi’ni seç.';
+const HOW = 'Ana ekranında boş bir yere uzun bas, Widget’lar içinden Nar’ı seç.';
 
 /** Hazır widget'lar, kişinin kendi kaydıyla. */
 export function Gallery() {

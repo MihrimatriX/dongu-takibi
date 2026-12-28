@@ -33,8 +33,10 @@ export type Forecast = {
   /** Beklenen döngü uzunluğu, iki yana oynama payı. */
   len: number;
   margin: number;
-  /** Yalnız kişinin söylediği uzunluğa dayanıyor. */
+  /** Üç döngü dolmadı: bir iki döngüye, söylenen uzunluğa ya da varsayıma dayanıyor. */
   rough: boolean;
+  /** Ne geçmiş ne söylenen uzunluk var; 28 gün varsayıldı. */
+  guess: boolean;
   day: Day;
   from: Day;
   to: Day;
@@ -43,6 +45,9 @@ export type Forecast = {
   starts: Day[];
 };
 
+/** Hiçbir bilgi yokken varsayılan döngü ve payı. */
+export const ASSUMED = 28;
+const ASSUMED_MARGIN = 5;
 const mean = (l: number[]) => l.reduce((a, b) => a + b, 0) / l.length;
 
 /** Bu kadar gün içinde yeniden başlayan kanama yeni bir regl değil, aynı reglin devamıdır. */
@@ -107,12 +112,15 @@ export function cycleOf({ log, plan }: Data, T: Day): Cycle {
   if (avg !== null && lens.length >= 3) {
     c.next = forecast(last.start, Math.round(avg), Math.max(1, Math.ceil(c.sd - 0.25)), T, (i) => Math.round(avg * i));
   } else if (plan.tipik) c.next = { ...forecast(last.start, plan.tipik, 3, T, (i) => plan.tipik * i), rough: true };
+  else if (avg !== null) c.next = { ...forecast(last.start, Math.round(avg), 4, T, (i) => Math.round(avg * i)), rough: true };
+  /* Bütün döngüler olağan dışıysa varsayım da yanıltır. */
+  else if (!rounds.length) c.next = { ...forecast(last.start, ASSUMED, ASSUMED_MARGIN, T, (i) => ASSUMED * i), rough: true, guess: true };
   return c;
 }
 function forecast(start: Day, len: number, margin: number, T: Day, at: (i: number) => number): Forecast {
   const day = start + len;
   const to = day + margin;
-  return { len, margin, rough: false, day, from: day - margin, to, left: day - T, starts: T > to ? [] : [1, 2, 3].map((i) => start + at(i)) };
+  return { len, margin, rough: false, guess: false, day, from: day - margin, to, left: day - T, starts: T > to ? [] : [1, 2, 3].map((i) => start + at(i)) };
 }
 
 /** Takvim için: 2 büyük olasılıkla regl, 1 erken ya da geç olabilir. */
@@ -172,7 +180,7 @@ export function fertileOf(c: Cycle, plan: Plan): Fertile {
     for (let n = ov - 5 - margin; n <= ov + margin; n++) days.set(n, n === ov ? 2 : 1);
   };
   for (const r of c.rounds) if (!r.out) add(r.start + r.len - 14, 1);
-  if (c.next) for (const s of [c.next.day, ...c.next.starts.slice(1)]) add(s - 14, c.next.margin);
+  if (c.next && !c.next.guess) for (const s of [c.next.day, ...c.next.starts.slice(1)]) add(s - 14, c.next.margin);
   return { days, ranges };
 }
 
@@ -246,7 +254,7 @@ export function summaryOf(c: Cycle): Summary {
   const range = x ? fmtRange(x.from, x.to) : '';
   if (c.waiting) return { big: 'Bekliyor', words: true, unit: '', note: 'Regl başlayınca kaydet, takip oradan sürer.' };
   if (c.bleeding) return { big: `${c.day}.`, words: false, unit: 'regl günü', note: x ? `Sonraki regl: ${range}` : '' };
-  if (!x) return { big: `${c.day}.`, words: false, unit: 'döngü günü', note: 'Tahmin için üç döngü gerekiyor.' };
+  if (!x) return { big: `${c.day}.`, words: false, unit: 'döngü günü', note: 'Döngülerin çok farklı uzunlukta, tahmin çıkmıyor.' };
   if (c.T > x.to + FORGOTTEN) return { big: 'Ara verildi', words: true, unit: '', note: 'Uzun süredir regl kaydı yok. Kaçırdıklarını Takvim’den ekleyebilirsin.' };
   if (c.T > x.to) return { big: String(c.T - x.to), words: false, unit: 'gün geçti', note: `Beklenen aralık: ${range}` };
   if (c.T >= x.from) return { big: 'Bugünlerde', words: true, unit: 'başlayabilir', note: `Beklenen aralık: ${range}` };

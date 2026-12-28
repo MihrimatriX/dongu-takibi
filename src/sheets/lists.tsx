@@ -85,7 +85,7 @@ export function PartsSheet({ of, back }: { of: 'bugun' | 'analiz'; back?: Sheet 
         <>
           <Head size={18}>Kartlar ve sıraları</Head>
           <Card>{shown.map((k, i) => <PartRow key={k} id={k} title={nameOf.get(k) ?? k} first={!i} last={i === shown.length - 1} move={(by) => swap(k, by)} />)}</Card>
-          <Head size={18}>Kartların içindekiler</Head>
+          <Head size={18}>Sorular ve parçalar</Head>
           <Card>{TODAY_PARTS.filter((x) => fits(x[0])).map(([k, title], i) => <PartRow key={k} id={k} title={title} first={!i} />)}</Card>
         </>
       ) : <Card>{ANALYSIS_PARTS.map(([k, title], i) => <PartRow key={k} id={k} title={title} first={!i} />)}</Card>}
@@ -151,7 +151,7 @@ function Remove({ title, text, onPress }: { title: string; text: string; onPress
 }
 
 /* ---------- kendi takipleri ---------- */
-const IDEAS: Omit<Tracker, 'id'>[] = [{ ad: 'Su', tur: 'sayi', birim: 'bardak' }, { ad: 'Uyku', tur: 'sayi', birim: 'saat' }, { ad: 'Bazal ısı', tur: 'sayi', birim: '°C' }, { ad: 'Yürüyüş', tur: 'var' }];
+const IDEAS: Omit<Tracker, 'id'>[] = [{ ad: 'Yürüyüş', tur: 'var' }, { ad: 'Spor', tur: 'sayi', birim: 'dakika' }, { ad: 'Adım', tur: 'sayi', birim: 'adım' }, { ad: 'Kahve', tur: 'sayi', birim: 'fincan' }, { ad: 'Ovülasyon testi', tur: 'var' }, { ad: 'Ağrı kesici', tur: 'var' }];
 export function TrackersSheet({ back }: { back?: Sheet }) {
   const list = useStore((s) => s.data.plan.takip);
   const here: Sheet = { kind: 'trackers', back };

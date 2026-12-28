@@ -1,14 +1,16 @@
-# Döngü takibi
+# Nar
 
-Regl, hamilelik ve duygu durumunu telefonda tutan, internetsiz çalışan uygulama. React Native (Expo 58, TypeScript) ile yazıldı.
+Regl, hamilelik ve duygu takibi. Her şeyi telefonda tutar, internetsiz çalışır. React Native (Expo 58, TypeScript) ile yazıldı.
 
-![Döngü takibi: döngün yalnız telefonunda kalsın](docs/resim/paylas.png)
+![Nar: döngün yalnız telefonunda kalsın](docs/resim/paylas.png)
 
 ## Ne yapar
 
-- **Bugün:** halka ve kalan gün, hızlı işaretleme, duygu, belirtiler, ilaçlar, kendi takiplerin. Kartlar sıralanır ve gizlenir.
-- **Takvim:** geçmiş ve beklenen günler, dokunarak toplu işaretleme, randevular.
-- **Analiz:** döngü ve regl uzunluğu, belirtiler, duygu, kendi takiplerin.
+- **Bugün:** hafta şeridi, halka ve kalan gün, evreye göre öneriler, tek dokunuşla kayıt, önceki döngülerinde aynı gün yazdıkların. Kartlar sıralanır ve gizlenir.
+- **Kayıt:** kanama, ağrı, ruh hali, enerji, akıntı, cinsellik, 19 hazır belirti, uyku, su, kilo, bazal ısı, not.
+- **Takvim:** geçmiş ve beklenen günler, dokunarak toplu işaretleme, randevular. **Günlük** bütün kayıtları listeler ve içinde arar.
+- **Analiz:** olağan aralıklarla karşılaştıran döngü karnesi, bu döngü ile geçen döngü, evrelere göre belirtiler, duygu, ölçü grafikleri, kayıt düzeni.
+- **Rehber:** 19 kısa yazı, içinde arama, her yazının altında kaynağı. İnternet gerekmez.
 - **Hamilelik takvimi:** hafta hafta bilgi, kontroller, randevular, hazırlık listesi, uyarı işaretleri.
 - **Kişiselleştirme:** altı tek renk, açık ve koyu görünüm, kendi belirti ve duygu listen, birden çok ilaç, sayılı ya da evet/hayır takipler, bildirim metni.
 - **Gizlilik:** 4 haneli şifre, parmak izi ya da yüz, son uygulamalarda ekranı gizleme.
@@ -31,7 +33,7 @@ Tahminler kendi geçmişinin ortalamasıdır. Tıbbi tavsiye ya da korunma yönt
 | `src/widget` | Ana ekran widget'ları |
 | `src/platform` | Telefonla konuşan ince katman |
 | `modules/dosya` | Dosya kaydetme ve yedek şifreleme (Kotlin) |
-| `araclar` | Sürüm çıkaran betik |
+| `araclar` | Sürüm çıkaran ve simgeleri üreten betikler |
 | `docs` | Tanıtım sayfası ve gizlilik politikası (GitHub Pages) |
 
 ## Kendi bilgisayarında derleme (Windows)
@@ -62,6 +64,8 @@ Uygulama telefona kurulup açılır. Dosyanın kendisi `android\app\build\output
 
 Kod denetimleri: `npm run check` ve `npm test`.
 
+Logonun çizimi `src/core/logo.ts` içindedir. Değişince `npm run logo` uygulama simgesini, açılış ekranını, bildirim simgesini ve sitedeki resimleri yeniden üretir (Chrome gerekir).
+
 ## Yeni sürüm
 
 Değişiklikler commit edilip `main`'e gönderildikten sonra, depo klasöründe:
@@ -74,7 +78,8 @@ Tipleri ve testleri denetler, APK'yı derler, imzalar ve GitHub'da **Releases** 
 
 - Yayınlamadan denemek için: `npm run surum -- --dene`. APK `dist` klasöründe kalır.
 - Son hane kendiliğinden artar: v1.0.3'ten sonra v1.0.4. Büyük bir değişiklikte `app.json` içindeki `version` elle yükseltilir (`1.1.0` gibi), sonraki sürüm onunla çıkar.
-- Sürüm notları commit başlıklarından oluşur.
+- Sürüm notları commit mesajlarındaki `- ` ile başlayan satırlardan, yoksa başlıklardan oluşur.
+- Depo, klasör ve paket adları (`dongu-takibi`, `app.dongutakibi`) eski adı taşır. Paket adı değişirse telefon uygulamayı başka bir uygulama sayar ve üstüne kurmaz.
 - Derleme `C:\dongu-surum` klasöründe yapılır. Silinebilir, gerekince yeniden oluşur.
 - Gerekenler yukarıdaki derleme bölümündekilerle aynıdır; yayınlamak için ayrıca GitHub CLI ister (`winget install GitHub.cli`, sonra `gh auth login`).
 
