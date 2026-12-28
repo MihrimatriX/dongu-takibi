@@ -63,3 +63,12 @@ test('bildirimdeki yüzler uygulamadakiyle aynı çizim, aynı ad ve aynı renk'
     assert.deepEqual([...xml.matchAll(/<color name="(\w+)">(#\w+)</g)].map((x) => [x[1], x[2]]), [['nar_yuz', t.acc], ['nar_yuz_ustu', t.on], ['nar_yazi', t.ink]]);
   }
 });
+test('güncellemeden sonra eski alarmlar silinir, yoksa hatırlatma iki kez gösterilir', () => {
+  const m = readFileSync('modules/bildirim/android/src/main/AndroidManifest.xml', 'utf8');
+  assert.match(m, /<receiver android:name="\.EskiAlarmlar"[^>]*>\s*<intent-filter>\s*<action android:name="android\.intent\.action\.MY_PACKAGE_REPLACED" \/>/);
+  /* Alarmın kimliği expo'nunkiyle aynı kurulmazsa silinmez; kütüphane değiştirirse burası söyler. */
+  const expo = readFileSync('node_modules/expo-notifications/android/src/main/java/expo/modules/notifications/service/NotificationsService.kt', 'utf8');
+  assert.match(expo, /"expo-notifications:\/\/notifications\/"/);
+  assert.match(expo, /appendPath\("scheduled"\)\s*\.appendPath\(identifier\)\s*\.appendPath\("trigger"\)/);
+  assert.match(expo, /intent\.component\?\.className\?\.hashCode\(\)/);
+});
