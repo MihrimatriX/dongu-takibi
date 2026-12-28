@@ -52,7 +52,7 @@ export const FACTORS = ['Uyku', 'İş ya da okul', 'Aile', 'Arkadaşlar', 'İli�
 export const HARD: Record<string, string> = { Gergin: 'Gerginlik', Kaygılı: 'Kaygı', Üzgün: 'Üzüntü', Öfkeli: 'Öfke', Hassas: 'Hassaslık', Yalnız: 'Yalnızlık' };
 
 export const COLORS: readonly (readonly [ColorName, string])[] = [['gul', 'Gül'], ['mor', 'Mor'], ['mavi', 'Mavi'], ['yesil', 'Yeşil'], ['kiremit', 'Kiremit'], ['siyah', 'Siyah']];
-export const MODES: readonly (readonly [ModeName, string])[] = [['', 'Telefona göre'], ['acik', 'Açık'], ['koyu', 'Koyu']];
+export const MODES: readonly (readonly [ModeName, string])[] = [['', 'Otomatik'], ['acik', 'Aydınlık'], ['koyu', 'Karanlık']];
 
 /** Sınırlar: kayıt büyümesin, ekran taşmasın. */
 export const LIMIT = { list: 30, label: 24, note: 300, name: 20, visits: 60, todos: 60, todo: 60, visit: 40, meds: 6, trackers: 6, unit: 10, past: 20 } as const;

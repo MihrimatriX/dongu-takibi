@@ -5,9 +5,9 @@ import { COLORS, LIMIT, MODES } from '../core/lists';
 import { hasPin } from '../core/lock';
 import { hasWidgets } from '../platform/widget';
 import { lockNow, openSheet, setSettings, useStore } from '../store';
-import { Card, Icon, Options, RowButton, Tap, Txt } from '../ui/base';
+import { Card, Icon, Options, RowButton, Tap, TIGHT, Txt } from '../ui/base';
 import { Group, Input } from '../ui/Field';
-import { themeOf } from '../ui/palette';
+import { themeOf, type Theme } from '../ui/palette';
 import { useTheme } from '../ui/theme';
 import { useSaveOnLeave } from '../ui/useSaveOnLeave';
 
@@ -33,6 +33,39 @@ function Colors() {
         );
       })}
     </View>
+  );
+}
+const Mini = ({ c }: { c: Theme }) => (
+  <View style={{ flex: 1, backgroundColor: c.bg, padding: 7, gap: 5 }}>
+    <View style={{ height: 26, borderRadius: 7, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 14, height: 14, borderRadius: 7, borderWidth: 3, borderColor: c.acc }} />
+    </View>
+    <View style={{ height: 5, width: '70%', borderRadius: 3, backgroundColor: c.mut }} />
+    <View style={{ height: 5, width: '45%', borderRadius: 3, backgroundColor: c.ring }} />
+  </View>
+);
+/** Aydınlık, karanlık ya da telefonun ayarı; her biri küçük bir ekranla, seçilen renkte. */
+function Modes() {
+  const t = useTheme();
+  const { renk, tema } = useStore((s) => s.data.plan.ayar);
+  return (
+    <>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Tema" style={{ flexDirection: 'row', gap: 8 }}>
+        {MODES.map(([id, name]) => {
+          const on = id === tema;
+          return (
+            <Tap key={id} id={`tema-${id || 'oto'}`} role="radio" state={{ checked: on }} label={`${name} tema`} onPress={() => setSettings({ tema: id })} style={{ flex: 1, gap: 8, padding: 7, borderRadius: 16, borderWidth: 2, borderColor: on ? t.acc : t.fill, backgroundColor: t.fill }}>
+              <View style={{ flexDirection: 'row', borderRadius: 10, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>
+                {id !== 'koyu' && <Mini c={themeOf(renk, false)} />}
+                {id !== 'acik' && <Mini c={themeOf(renk, true)} />}
+              </View>
+              <Txt size={15} w={on ? 600 : 400} center maxFontSizeMultiplier={TIGHT}>{name}</Txt>
+            </Tap>
+          );
+        })}
+      </View>
+      {!tema && <Txt mut size={15}>Otomatik, telefonunun ayarını izler.</Txt>}
+    </>
   );
 }
 function NameBox() {
@@ -93,7 +126,7 @@ export function Settings() {
       <Part title="Sana göre">
         <Card pad>
           <Group title="Uygulamanın rengi"><Colors /></Group>
-          <Group title="Görünüm"><Options id="tema" label="Görünüm" radio options={MODES} on={(v) => v === s.tema} onPress={(tema) => setSettings({ tema })} /></Group>
+          <Group title="Tema"><Modes /></Group>
           <NameBox key={demo ? 'ornek' : 'kendi'} />
         </Card>
         <Card>

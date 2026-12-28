@@ -12,7 +12,7 @@ Regl, hamilelik ve duygu takibi. Her şeyi telefonda tutar, internetsiz çalış
 - **Analiz:** olağan aralıklarla karşılaştıran döngü karnesi, bu döngü ile geçen döngü, evrelere göre belirtiler, duygu, ölçü grafikleri, kayıt düzeni.
 - **Rehber:** 19 kısa yazı, içinde arama, her yazının altında kaynağı. İnternet gerekmez.
 - **Hamilelik takvimi:** hafta hafta bilgi, kontroller, randevular, hazırlık listesi, uyarı işaretleri.
-- **Kişiselleştirme:** altı tek renk, açık ve koyu görünüm, kendi belirti ve duygu listen, birden çok ilaç, sayılı ya da evet/hayır takipler, bildirim metni.
+- **Kişiselleştirme:** altı tek renk, tek dokunuşla değişen aydınlık ve karanlık tema, kendi belirti ve duygu listen, birden çok ilaç, sayılı ya da evet/hayır takipler, bildirim metni.
 - **Gizlilik:** 4 haneli şifre, parmak izi ya da yüz, son uygulamalarda ekranı gizleme.
 - **Yedek:** telefona dosya olarak, istersen şifreli. Doktor için özet, PDF olarak da çıkar.
 - **Widget:** halka, yedi gün, ay takvimi, günün hatırlatmaları, duygu. Konu başlangıçta gizlidir.

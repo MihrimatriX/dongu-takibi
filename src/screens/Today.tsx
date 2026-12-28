@@ -41,15 +41,18 @@ function Top() {
       <View style={{ flex: 1 }}>
         {!!name && <Txt w={500}>{greeting(hour)} {name}</Txt>}
         <Txt size={32} line={38} w={700} accessibilityRole="header">{fmtDay(T)}</Txt>
-        <Txt mut>{fmtWeekday(T)}</Txt>
-      </View>
-      {streak > 2 && (
-        <View accessible accessibilityLabel={`${streak} gündür üst üste yazıyorsun`} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 36, borderRadius: 18, paddingHorizontal: 12, backgroundColor: t.card }}>
-          <Icon name="alev" size={18} color={t.acc} />
-          <Txt size={15} w={600} c={t.acc} maxFontSizeMultiplier={TIGHT}>{streak} gün</Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, minHeight: 32 }}>
+          <Txt mut>{fmtWeekday(T)}</Txt>
+          {streak > 2 && (
+            <View accessible accessibilityLabel={`${streak} gündür üst üste yazıyorsun`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 28, borderRadius: 14, paddingHorizontal: 10, backgroundColor: t.card }}>
+              <Icon name="alev" size={16} color={t.acc} />
+              <Txt size={14} w={600} c={t.acc} maxFontSizeMultiplier={TIGHT}>{streak} gün</Txt>
+            </View>
+          )}
         </View>
-      )}
-      {pin && <IconButton name="kilit" label="Şimdi kilitle" fill onPress={lockNow} id="kilitle" />}
+      </View>
+      <IconButton name={t.dark ? 'gunes' : 'hilal'} label={t.dark ? 'Aydınlık temaya geç' : 'Karanlık temaya geç'} style={{ backgroundColor: t.card }} onPress={() => setSettings({ tema: t.dark ? 'acik' : 'koyu' })} id="tema-gec" />
+      {pin && <IconButton name="kilit" label="Şimdi kilitle" style={{ backgroundColor: t.card }} onPress={lockNow} id="kilitle" />}
     </View>
   );
 }
