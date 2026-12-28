@@ -1,4 +1,5 @@
 import { fmtRange } from './date';
+import type { IconName } from './icons';
 import { HARD, USUAL_MAX, USUAL_MIN } from './lists';
 import { spans } from './pregnancy';
 import type { Data, Day, DayLog, Log, Plan } from './types';
@@ -130,11 +131,12 @@ export function expected(c: Cycle): Map<Day, 1 | 2> {
 }
 
 export type PhaseId = 'regl' | 'folik' | 'yum' | 'luteal';
-export const PHASES: Record<PhaseId, { name: string; when: string; text: string }> = {
-  regl: { name: 'Regl evresi', when: 'regl günleri', text: 'Rahim iç zarı dökülüyor. Östrojen ve progesteron düşük düzeyde.' },
-  folik: { name: 'Foliküler evre', when: 'regl sonrası', text: 'Östrojen yükseliyor, yumurtalık yeni bir yumurta hazırlıyor.' },
-  yum: { name: 'Yumurtlama evresi', when: 'döngünün ortası', text: 'Yumurta bu günlerde salınıyor olabilir. Kesin gün takvimden bilinemez.' },
-  luteal: { name: 'Luteal evre', when: 'regl öncesi', text: 'Yumurtlama sonrası dönem. Progesteron yükseliyor, regl yaklaşırken iki hormon da düşüyor.' },
+/** `often`: bu evrede sık anlatılanlar; kişinin kendi kaydı değildir. */
+export const PHASES: Record<PhaseId, { name: string; when: string; text: string; often: string; icon: IconName }> = {
+  regl: { name: 'Regl evresi', when: 'regl günleri', icon: 'damla', text: 'Rahim iç zarı dökülüyor. Östrojen ve progesteron düşük düzeyde.', often: 'Kramp, bel ağrısı ve yorgunluk sık görülür. Ağrı günlük işlerini engelliyorsa bir sağlık uzmanına danış.' },
+  folik: { name: 'Foliküler evre', when: 'regl sonrası', icon: 'filiz', text: 'Östrojen yükseliyor, yumurtalık yeni bir yumurta hazırlıyor.', often: 'Bazı kişiler bu günlerde kendini daha enerjik hisseder.' },
+  yum: { name: 'Yumurtlama evresi', when: 'döngünün ortası', icon: 'gunes', text: 'Yumurta bu günlerde salınıyor olabilir. Kesin gün takvimden bilinemez.', often: 'Akıntı daha saydam ve kaygan olabilir. Bazı kişiler karnının bir yanında kısa süren hafif bir ağrı hisseder.' },
+  luteal: { name: 'Luteal evre', when: 'regl öncesi', icon: 'hilal', text: 'Yumurtlama sonrası dönem. Progesteron yükseliyor, regl yaklaşırken iki hormon da düşüyor.', often: 'Göğüslerde hassasiyet, şişkinlik, uykuda ve ruh halinde değişme görülebilir. Genelde regl başlayınca geçer.' },
 };
 export const PHASE_IDS = Object.keys(PHASES) as PhaseId[];
 export type PhaseSpan = { id: PhaseId; from: Day; to: Day };

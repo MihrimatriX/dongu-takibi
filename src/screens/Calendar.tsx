@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import * as A from '../core/actions';
 import { bled } from '../core/cycle';
-import { fmtDay } from '../core/date';
+import { fmtDay, fmtRange, fmtWeekday, MONTHS, type Month } from '../core/date';
 import { FLOW, nameOf } from '../core/lists';
 import { CHECKUPS, checkupRange, dayIn, weekStart } from '../core/pregnancy';
 import type { Calc } from '../core/calc';
@@ -10,6 +10,7 @@ import type { Day } from '../core/types';
 import * as touch from '../platform/touch';
 import { edit, openSheet, say, setMonth, setSettings, useStore } from '../store';
 import { Button, Card, LinkButton, Tap, TIGHT, Txt } from '../ui/base';
+import { ChartCard, DayRows, Stats } from '../ui/charts';
 import { MonthGrid, MonthHead, monthAt } from '../ui/MonthGrid';
 import type { Theme } from '../ui/palette';
 import { useTheme } from '../ui/theme';
@@ -97,6 +98,34 @@ function Legend({ items }: { items: [KeyKind, string][] }) {
   );
 }
 
+/** Beklenen üç reglin tahmini ilk günleri. */
+function NextPeriods() {
+  const { next, T } = useStore((s) => s.calc.cycle);
+  if (!next?.starts.length) return null;
+  const away = (n: Day) => (n > T ? `${n - T} gün sonra` : n === T ? 'bugün' : 'bugünlerde başlayabilir');
+  return (
+    <ChartCard title="Sıradaki regller" text="Tahmini ilk günler. Uzaktakiler daha az kesindir." small>
+      <DayRows rows={next.starts.map((n) => ({ key: String(n), date: n, when: fmtDay(n), name: `${fmtWeekday(n)}, ${away(n)}`, sub: `${fmtRange(n - next.margin, n + next.margin)} arasında olabilir` }))} />
+    </ChartCard>
+  );
+}
+/** Görünen aydaki kayıtların sayısı. */
+function MonthSummary({ month }: { month: Month }) {
+  const log = useStore((s) => s.data.log);
+  const pregnant = useStore((s) => !!s.data.plan.geb);
+  const days = Array.from({ length: month.days }, (_, i) => log[month.first + i]).filter((g) => !!g && Object.keys(g).length > 0);
+  if (!days.length) return null;
+  return (
+    <ChartCard title={`${MONTHS[month.m]} özeti`}>
+      <Stats items={[
+        ...(pregnant ? [] : [{ value: String(days.filter(bled).length), title: 'regl günü' }]),
+        { value: String(days.length), title: 'kayıtlı gün' },
+        { value: String(days.filter((g) => (g?.p ?? 0) > 0).length), title: 'ağrılı gün' },
+      ]} />
+    </ChartCard>
+  );
+}
+
 export function Calendar() {
   const T = useStore((s) => s.today);
   const shift = useStore((s) => s.month);
@@ -133,6 +162,8 @@ export function Calendar() {
       {!marking && (
         <>
           {!p && <Button kind="soft" title="Regl günlerini işaretle" onPress={() => setMarking(true)} id="isaretle" />}
+          {!p && <NextPeriods />}
+          <MonthSummary month={month} />
           <Txt mut>{p ? 'Gelecek bir güne dokunup randevu ekleyebilirsin. Geçmiş günlerin kaydı da buradan düzelir.' : 'Geçmiş bir güne dokunup kaydını düzeltebilirsin. Tahmin hemen yenilenir.'}</Txt>
           {!p && !plan.ayar.dogurgan && !plan.ayar.hormon && <LinkButton title="Doğurgan günleri de göster" onPress={() => setSettings({ dogurgan: true })} id="dogurgan-ac" />}
         </>

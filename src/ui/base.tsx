@@ -105,8 +105,17 @@ export const Card = ({ children, pad, style }: { children: ReactNode; pad?: bool
 export const line = (t: Theme, first?: boolean): ViewStyle =>
   first ? {} : { borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: t.line };
 
-/** Bir satırlık düğme: solda yazı, sağda ok ya da açma kapama. */
-export function RowButton({ title, sub, first, on, muted, left, ...p }: Omit<BtnProps, 'children'> & { title: string; sub?: string; first?: boolean; on?: boolean; muted?: boolean; left?: IconName }) {
+/** Satırın başındaki yumuşak zeminli simge. */
+export function Badge({ name, size = 38, danger }: { name: IconName; size?: number; danger?: boolean }) {
+  const t = useTheme();
+  return (
+    <View style={{ width: size, height: size, borderRadius: size * 0.34, backgroundColor: danger ? t.fill : t.soft, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={name} size={Math.round(size * 0.55)} color={danger ? t.danger : t.acc} stroke={1.9} />
+    </View>
+  );
+}
+/** Bir satırlık düğme: solda yazı, sağda ok ya da açma kapama. `icon` rozetli simge ekler. */
+export function RowButton({ title, sub, first, on, muted, left, icon, danger, ...p }: Omit<BtnProps, 'children'> & { title: string; sub?: string; first?: boolean; on?: boolean; muted?: boolean; left?: IconName; icon?: IconName; danger?: boolean }) {
   const t = useTheme();
   const isSwitch = on !== undefined;
   return (
@@ -118,8 +127,9 @@ export function RowButton({ title, sub, first, on, muted, left, ...p }: Omit<Btn
       style={[{ minHeight: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 12, paddingVertical: 8, paddingLeft: 16, paddingRight: 14 }, line(t, first)]}
     >
       {left && <Icon name={left} color={t.mut} />}
+      {icon && <Badge name={icon} danger={danger} />}
       <View style={{ flex: 1 }}>
-        <Txt mut={muted}>{title}</Txt>
+        <Txt mut={muted} w={icon ? 500 : 400} c={danger ? t.danger : undefined}>{title}</Txt>
         {!!sub && <Txt mut size={15}>{sub}</Txt>}
       </View>
       {isSwitch ? (

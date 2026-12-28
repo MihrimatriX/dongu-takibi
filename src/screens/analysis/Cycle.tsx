@@ -8,16 +8,9 @@ import { PHASE_IDS, PHASES } from '../../core/cycle';
 import { fmtRange } from '../../core/date';
 import { decimal } from '../../core/text';
 import { edit, useStore } from '../../store';
-import { FONT, Card, Head, LinkButton, Options, TIGHT, Txt } from '../../ui/base';
-import { BarRow, ChartCard, hidden } from '../../ui/charts';
+import { FONT, Card, Head, LinkButton, Options, Txt } from '../../ui/base';
+import { BarRow, ChartCard, hidden, Stats } from '../../ui/charts';
 import { useTheme } from '../../ui/theme';
-
-const Big = ({ value, title }: { value: string; title: string }) => (
-  <View style={{ flex: 1, gap: 2 }} accessible accessibilityLabel={`${value}, ${title}`}>
-    <Txt size={22} w={700} maxFontSizeMultiplier={1.2}>{value}</Txt>
-    <Txt size={14} line={18} mut maxFontSizeMultiplier={TIGHT}>{title}</Txt>
-  </View>
-);
 
 /** Son döngülerin uzunluğu bir eksen üzerinde; soluk bant tahminin aralığı. */
 function Strip({ c }: { c: Cycle }) {
@@ -68,11 +61,11 @@ function AverageCard({ c }: { c: Cycle }) {
   return (
     <ChartCard title={`Döngülerin ortalama ${decimal(c.avg, 0)} gün sürüyor`}>
       {pregnant && <Txt mut size={16}>Hamilelikten önceki döngülerin. Bu dönem ortalamaya katılmıyor.</Txt>}
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <Big value={c.min === c.max ? `${c.min}` : `${c.min} – ${c.max}`} title="en kısa ve en uzun döngü" />
-        <Big value={c.used.length > 1 ? `±${decimal(c.sd)}` : 'yok'} title="gün değişkenlik" />
-        <Big value={decimal(c.bleed, 0)} title="gün ortalama regl" />
-      </View>
+      <Stats items={[
+        { value: c.min === c.max ? `${c.min}` : `${c.min}–${c.max}`, title: 'en kısa ve en uzun döngü' },
+        { value: c.used.length > 1 ? `±${decimal(c.sd)}` : 'yok', title: 'gün değişkenlik' },
+        { value: decimal(c.bleed, 0), title: 'gün ortalama regl' },
+      ]} />
       <Strip c={c} />
       <Txt mut size={16}>
         {c.used.length >= 3

@@ -6,7 +6,7 @@ import { decimal, readNumber } from '../core/text';
 import type { Day, Tracker } from '../core/types';
 import * as touch from '../platform/touch';
 import { edit, lost, useStore } from '../store';
-import { Pill, Txt } from './base';
+import { Badge, Pill, Txt } from './base';
 import { Input } from './Field';
 import { useTheme } from './theme';
 import { useSaveOnLeave } from './useSaveOnLeave';
@@ -66,6 +66,7 @@ export function MedRows({ n }: { n: Day }) {
         const on = !!taken?.includes(m.id);
         return (
           <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: i ? 10 : 0, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+            <Badge name="hap" />
             <View style={{ flex: 1 }}>
               <Txt w={500}>{m.ad}</Txt>
               <Txt mut size={15}>Saat {fmtTime(m.saat)}</Txt>

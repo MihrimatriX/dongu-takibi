@@ -19,6 +19,7 @@ export function PhaseSheet() {
       <Txt>{PHASES[p.id].text}</Txt>
       <Parts parts={p.spans.map((s) => ({ size: s.to - s.from + 1, done: Math.max(0, Math.min(1, (T - s.from + 1) / (s.to - s.from + 1))) }))} />
       <RangeRows rows={p.spans.map((s) => ({ name: PHASES[s.id].name, range: fmtRange(s.from, s.to), now: s.id === p.id }))} />
+      <Group title="Sık görülenler"><Txt>{PHASES[p.id].often} Herkeste farklıdır.</Txt></Group>
       {!!top.length && <Group title="Bu evrede en çok yazdıkların"><CountRows list={top} /></Group>}
       <Txt mut size={15}>Evreler takvimden tahmin edilir. Yumurtlama genelde sonraki reglden 10–16 gün önce olur, burada 14 gün alındı. Hormonlu bir yöntem kullanıyorsan bu evreler geçerli olmaz, Ayarlar’dan kapatabilirsin.</Txt>
     </Panel>

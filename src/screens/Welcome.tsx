@@ -32,9 +32,9 @@ export function Welcome() {
         <Button title="Başla" onPress={go} id="basla" />
       </Card>
       <Card>
-        <RowButton first title="Hamilelik takvimiyle başla" onPress={() => openSheet({ kind: 'pregnancy' })} id="basla-hamilelik" />
-        <RowButton title="Yedeğim var" sub="Dosyadan geri yükle" onPress={() => openSheet({ kind: 'restore' })} id="basla-yedek" />
-        <RowButton title="Önce örnek kayıtlarla gez" sub="Hiçbir şey kaydedilmez" onPress={() => startDemo(false)} id="basla-ornek" />
+        <RowButton icon="kalp" first title="Hamilelik takvimiyle başla" sub="Haftalar, kontroller ve randevular" onPress={() => openSheet({ kind: 'pregnancy' })} id="basla-hamilelik" />
+        <RowButton icon="yukle" title="Yedeğim var" sub="Dosyadan geri yükle" onPress={() => openSheet({ kind: 'restore' })} id="basla-yedek" />
+        <RowButton icon="bugun" title="Önce örnek kayıtlarla gez" sub="Hiçbir şey kaydedilmez" onPress={() => startDemo(false)} id="basla-ornek" />
       </Card>
       <LinkButton title="Hamilelik örneğine bak" onPress={() => startDemo(true)} id="basla-ornek-h" style={{ alignSelf: 'center' }} />
       <Txt mut size={15} center>Tahminler tıbbi tavsiye ya da korunma yöntemi değildir.</Txt>

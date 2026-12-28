@@ -74,20 +74,20 @@ export function Settings() {
         </Card>
         {g ? (
           <Card>
-            <RowButton first title={`Tahmini doğum: ${fmtDay(g.dt)}`} sub="Tarihi değiştir" onPress={() => openSheet({ kind: 'pregnancy' })} id="ayar-dogum" />
-            <RowButton title="Kontroller ve randevular" onPress={() => openSheet({ kind: 'checkups' })} id="ayar-kontrol" />
-            <RowButton title="Hazırlık listesi" onPress={() => openSheet({ kind: 'todos' })} id="ayar-liste" />
+            <RowButton icon="takvim" first title={`Tahmini doğum: ${fmtDay(g.dt)}`} sub="Tarihi değiştir" onPress={() => openSheet({ kind: 'pregnancy' })} id="ayar-dogum" />
+            <RowButton icon="belge" title="Kontroller ve randevular" sub="Hangi haftada ne yapılır" onPress={() => openSheet({ kind: 'checkups' })} id="ayar-kontrol" />
+            <RowButton icon="liste" title="Hazırlık listesi" sub="Doğumdan önce hazırlayacakların" onPress={() => openSheet({ kind: 'todos' })} id="ayar-liste" />
           </Card>
         ) : (
           <Card>
-            <RowButton first title="Döngü süresi" sub={average ? 'Kendi ortalaman kullanılıyor' : plan.tipik ? `Genelde ${plan.tipik} gün` : 'Genelde kaç gün sürdüğünü yazabilirsin'} onPress={() => openSheet({ kind: 'length' })} id="ayar-sure" />
-            {!s.hormon && <RowButton title="Doğurgan günleri göster" sub="Tahmindir, korunmak için kullanılmaz." on={s.dogurgan} onPress={() => setSettings({ dogurgan: !s.dogurgan })} id="ayar-dogurgan" />}
-            <RowButton title="Hormonlu bir yöntem kullanıyorum" sub="Hap, iğne ve bant yumurtlamayı durdurabilir. Açıkken evre ve doğurgan gün gösterilmez." on={s.hormon} onPress={() => setSettings({ hormon: !s.hormon })} id="ayar-hormon" />
+            <RowButton icon="dongu" first title="Döngü süresi" sub={average ? 'Kendi ortalaman kullanılıyor' : plan.tipik ? `Genelde ${plan.tipik} gün` : 'Genelde kaç gün sürdüğünü yazabilirsin'} onPress={() => openSheet({ kind: 'length' })} id="ayar-sure" />
+            {!s.hormon && <RowButton icon="filiz" title="Doğurgan günleri göster" sub="Tahmindir, korunmak için kullanılmaz." on={s.dogurgan} onPress={() => setSettings({ dogurgan: !s.dogurgan })} id="ayar-dogurgan" />}
+            <RowButton icon="kalkan" title="Hormonlu bir yöntem kullanıyorum" sub="Hap, iğne ve bant yumurtlamayı durdurabilir. Açıkken evre ve doğurgan gün gösterilmez." on={s.hormon} onPress={() => setSettings({ hormon: !s.hormon })} id="ayar-hormon" />
           </Card>
         )}
         <Card>
-          <RowButton first title="İlaç ve vitaminler" sub={plan.ilac.map((m) => m.ad).join(', ') || 'Adı, saati ve hatırlatması'} onPress={() => openSheet({ kind: 'meds' })} id="ayar-ilac" />
-          <RowButton title="Kendi takiplerin" sub={plan.takip.map((x) => x.ad).join(', ') || 'Su, uyku ya da senin seçeceğin bir şey'} onPress={() => openSheet({ kind: 'trackers' })} id="ayar-takip" />
+          <RowButton icon="hap" first title="İlaç ve vitaminler" sub={plan.ilac.map((m) => m.ad).join(', ') || 'Adı, saati ve hatırlatması'} onPress={() => openSheet({ kind: 'meds' })} id="ayar-ilac" />
+          <RowButton icon="kalem" title="Kendi takiplerin" sub={plan.takip.map((x) => x.ad).join(', ') || 'Su, uyku ya da senin seçeceğin bir şey'} onPress={() => openSheet({ kind: 'trackers' })} id="ayar-takip" />
         </Card>
       </Part>
       <Part title="Sana göre">
@@ -97,11 +97,11 @@ export function Settings() {
           <NameBox key={demo ? 'ornek' : 'kendi'} />
         </Card>
         <Card>
-          <RowButton first title="Bugün’de görünenler" sub="Kartları sırala ya da gizle" onPress={() => openSheet({ kind: 'parts', of: 'bugun' })} id="ayar-bugun" />
-          <RowButton title="Analiz’de görünenler" onPress={() => openSheet({ kind: 'parts', of: 'analiz' })} id="ayar-analiz" />
-          <RowButton title="Belirti listen" onPress={() => openSheet({ kind: 'list', list: g ? 'belG' : 'bel' })} id="ayar-belirti" />
-          <RowButton title="Duygu listen" onPress={() => openSheet({ kind: 'list', list: 'duy' })} id="ayar-duygu" />
-          {hasWidgets() && <RowButton title="Ana ekran widget’ları" sub="Beş çeşit, konu gizli başlar" onPress={() => openSheet({ kind: 'widgets' })} id="ayar-widget" />}
+          <RowButton icon="bugun" first title="Bugün’de görünenler" sub="Kartları sırala ya da gizle" onPress={() => openSheet({ kind: 'parts', of: 'bugun' })} id="ayar-bugun" />
+          <RowButton icon="analiz" title="Analiz’de görünenler" sub="Hangi grafikler çıksın" onPress={() => openSheet({ kind: 'parts', of: 'analiz' })} id="ayar-analiz" />
+          <RowButton icon="liste" title="Belirti listen" sub={`${plan[g ? 'belG' : 'bel'].length} seçenek`} onPress={() => openSheet({ kind: 'list', list: g ? 'belG' : 'bel' })} id="ayar-belirti" />
+          <RowButton icon="yuz" title="Duygu listen" sub={`${plan.duy.length} duygu, ${plan.etk.length} etken`} onPress={() => openSheet({ kind: 'list', list: 'duy' })} id="ayar-duygu" />
+          {hasWidgets() && <RowButton icon="kutular" title="Ana ekran widget’ları" sub="Beş çeşit, konu gizli başlar" onPress={() => openSheet({ kind: 'widgets' })} id="ayar-widget" />}
         </Card>
       </Part>
       {/* Örnek kayıtlara bakarken gerçek telefonu etkileyen ayarlar görünmez. */}
@@ -109,18 +109,18 @@ export function Settings() {
         <>
           <Part title="Hatırlatıcılar ve gizlilik">
             <Card>
-              <RowButton first title="Hatırlatıcılar" sub={reminders ? `Açık: ${reminders}` : 'Hepsi kapalı'} onPress={() => openSheet({ kind: 'reminders' })} id="ayar-hatirlat" />
-              <RowButton title="Uygulama kilidi" sub={pin ? 'Şifre açık' : 'Şifre yok'} onPress={() => openSheet({ kind: 'lock' })} id="ayar-kilit" />
-              {pin && <RowButton title="Şimdi kilitle" onPress={lockNow} id="ayar-simdi" />}
+              <RowButton icon="zil" first title="Hatırlatıcılar" sub={reminders ? `Açık: ${reminders}` : 'Hepsi kapalı'} onPress={() => openSheet({ kind: 'reminders' })} id="ayar-hatirlat" />
+              <RowButton icon="kilit" title="Uygulama kilidi" sub={pin ? 'Şifre açık' : 'Şifre yok'} onPress={() => openSheet({ kind: 'lock' })} id="ayar-kilit" />
+              {pin && <RowButton icon="kilit" title="Şimdi kilitle" onPress={lockNow} id="ayar-simdi" />}
             </Card>
           </Part>
           <Part title="Kayıtların">
             <Card>
-              <RowButton first title="Yedek al" sub={backedUp === null ? 'Henüz yedek almadın' : `Son yedek: ${backedUp === today ? 'bugün' : fmtFull(backedUp)}`} onPress={() => openSheet({ kind: 'backup' })} id="ayar-yedek" />
-              <RowButton title="Yedekten geri yükle" onPress={() => openSheet({ kind: 'restore' })} id="ayar-yukle" />
-              <RowButton title="Doktor için özet" onPress={() => openSheet({ kind: 'doctor' })} id="ayar-doktor" />
-              <RowButton title="Verilerin ve kaynaklar" onPress={() => openSheet({ kind: 'about' })} id="ayar-hakkinda" />
-              <RowButton title="Tüm kayıtları sil" onPress={() => openSheet({ kind: 'erase' })} id="ayar-sil" />
+              <RowButton icon="indir" first title="Yedek al" sub={backedUp === null ? 'Henüz yedek almadın' : `Son yedek: ${backedUp === today ? 'bugün' : fmtFull(backedUp)}`} onPress={() => openSheet({ kind: 'backup' })} id="ayar-yedek" />
+              <RowButton icon="yukle" title="Yedekten geri yükle" sub="Dosyadan ya da kopyaladığın metinden" onPress={() => openSheet({ kind: 'restore' })} id="ayar-yukle" />
+              <RowButton icon="belge" title="Doktor için özet" sub="PDF olarak kaydet ya da paylaş" onPress={() => openSheet({ kind: 'doctor' })} id="ayar-doktor" />
+              <RowButton icon="bilgi" title="Verilerin ve kaynaklar" sub="Gizlilik ve bilgi kaynakları" onPress={() => openSheet({ kind: 'about' })} id="ayar-hakkinda" />
+              <RowButton icon="cop" danger title="Tüm kayıtları sil" sub="Geri alınamaz" onPress={() => openSheet({ kind: 'erase' })} id="ayar-sil" />
             </Card>
           </Part>
         </>

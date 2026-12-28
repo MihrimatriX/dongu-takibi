@@ -1,20 +1,20 @@
 import { Fragment, type ReactNode } from 'react';
 import { View } from 'react-native';
 import * as A from '../core/actions';
-import { comingUp, offsetText, PHASES } from '../core/cycle';
-import { fmtDay, fmtRange, fmtWeekday } from '../core/date';
-import { ONLY_CYCLE, ONLY_PREGNANT, type CardId } from '../core/lists';
+import { comingUp, offsetText, PHASES, type Cycle, type PhaseNow } from '../core/cycle';
+import { fmtDay, fmtRange, fmtWeekday, SHORT_DAYS, weekIndex } from '../core/date';
+import { moodName, ONLY_CYCLE, ONLY_PREGNANT, type CardId } from '../core/lists';
 import { hasPin } from '../core/lock';
 import { longLow } from '../core/mood';
-import { dayIn, nextUp, trimester, weekOf, weeksText } from '../core/pregnancy';
+import { dayIn, nextUp, TERM, trimester, weekOf, weeksText } from '../core/pregnancy';
 import { hasReminders } from '../core/reminders';
 import { greeting, listing } from '../core/text';
-import type { Pregnancy } from '../core/types';
+import type { Day, Pregnancy } from '../core/types';
 import * as touch from '../platform/touch';
 import { hasWidgets } from '../platform/widget';
 import { edit, lockNow, openSheet, setSettings, useStore } from '../store';
-import { Button, Card, Head, Icon, IconButton, LinkButton, Notice, RowButton, Tap, TIGHT, Txt } from '../ui/base';
-import { ChartCard } from '../ui/charts';
+import { Badge, Button, Card, Face, Head, Icon, IconButton, LinkButton, Notice, ROUND, RowButton, Tap, TIGHT, Txt } from '../ui/base';
+import { ChartCard, DayRows, Parts, Stats, type Stat } from '../ui/charts';
 import { Growth } from '../ui/Growth';
 import { Questions } from '../ui/Questions';
 import { RingView } from '../ui/RingView';
@@ -54,8 +54,39 @@ function Hero({ children }: { children: ReactNode }) {
   return <View style={{ backgroundColor: t.soft, borderRadius: 24, padding: 18, gap: 14 }}>{children}</View>;
 }
 
-function CycleHero() {
+/** Döngünün kısa özeti; bilinmeyen sayı gösterilmez. */
+function glance(c: Cycle): Stat[] {
+  if (!c.next || !c.last) return [];
+  const known = c.rounds.length > 0 || c.T > c.last.end + 1;
+  return [
+    { value: `${c.next.len} gün`, title: 'döngü süresi' },
+    ...(known ? [{ value: `${Math.max(1, Math.round(c.bleed))} gün`, title: 'regl süresi' }] : []),
+    { value: `±${c.next.margin} gün`, title: 'tahmin payı' },
+  ];
+}
+/** İçinde bulunulan evre, kaçıncı günü olduğu ve dört evrenin şeridi. */
+function PhaseBox({ p, T }: { p: PhaseNow; T: Day }) {
   const t = useTheme();
+  const x = PHASES[p.id];
+  const s = p.spans[p.i]!;
+  const inside = T >= s.from && T <= s.to;
+  const sub = inside ? `${x.when}, ${s.to - s.from + 1} günün ${T - s.from + 1}. günü` : x.when;
+  return (
+    <Tap onPress={() => openSheet({ kind: 'phase' })} label={`${x.name}, ${sub}`} hint="Bu evreyi anlatır" id="evre" style={{ borderRadius: ROUND.box, backgroundColor: t.card, padding: 14, gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Badge name={x.icon} size={42} />
+        <View style={{ flex: 1 }}>
+          <Txt w={600}>{x.name}</Txt>
+          <Txt size={15} mut>{sub}</Txt>
+        </View>
+        <Icon name="sag" size={20} color={t.mut} />
+      </View>
+      <Parts tall={8} parts={p.spans.map((e, i) => ({ size: e.to - e.from + 1, soft: i < p.i, done: i < p.i ? 1 : i > p.i ? 0 : Math.max(0, Math.min(1, (T - e.from + 1) / (e.to - e.from + 1))) }))} />
+    </Tap>
+  );
+}
+
+function CycleHero() {
   const calc = useStore((s) => s.calc);
   const { cycle: c, summary: s, T, data } = calc;
   const phase = data.plan.ayar.kapali.includes('evre') ? null : calc.phase();
@@ -81,17 +112,12 @@ function CycleHero() {
         {c.waiting && !!data.plan.gebs.length && <LinkButton title="Takvimin bittiği günü düzelt" onPress={() => openSheet({ kind: 'pregnancyEnd' })} id="bitis-duzelt" style={{ alignSelf: 'center' }} />}
         {!!fertile && <Txt center mut size={15}>Doğurgan günler: {fmtRange(fertile[0], fertile[1])}</Txt>}
       </View>
-      {phase && (
-        <Tap onPress={() => openSheet({ kind: 'phase' })} label={`${PHASES[phase.id].name}, ${PHASES[phase.id].when}`} hint="Bu evreyi anlatır" id="evre" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 22, backgroundColor: t.card, paddingLeft: 16, paddingRight: 10, paddingVertical: 6 }}>
-          <Txt size={16} w={600}>{PHASES[phase.id].name}</Txt>
-          <Txt size={15} mut style={{ flexShrink: 1 }}>{PHASES[phase.id].when}</Txt>
-          <Icon name="sag" size={18} color={t.mut} />
-        </Tap>
-      )}
-      {!c.waiting && !!c.next && <Txt center mut size={15}>Bu bir tahmindir. Korunma yöntemi ya da tıbbi tavsiye değildir.</Txt>}
       {!c.bleeding && (
         <Button title="Regl bugün başladı" id="basladi" onPress={() => { touch.done(); edit((d, n) => A.startPeriod(d, n), { say: 'Regl bugün başladı', undo: true }); }} />
       )}
+      {!!c.next && <Stats on="card" items={glance(c)} />}
+      {phase && <PhaseBox p={phase} T={T} />}
+      {!c.waiting && !!c.next && <Txt center mut size={15}>Bu bir tahmindir. Korunma yöntemi ya da tıbbi tavsiye değildir.</Txt>}
     </Hero>
   );
 }
@@ -110,29 +136,12 @@ function PregnancyHero({ g }: { g: Pregnancy }) {
       </RingView>
       <View style={{ gap: 4 }}>
         <Txt center w={600}>Tahmini doğum: {fmtDay(g.dt)}</Txt>
-        <Txt center mut size={15}>{left > 0 ? `${left} gün kaldı.` : left ? `${-left} gün geçti.` : 'Tahmini gün bugün.'} Doğum genelde 37 ile 42. haftalar arasında olur.</Txt>
+        <Txt center mut size={15}>{left > 0 ? '' : left ? `${-left} gün geçti. ` : 'Tahmini gün bugün. '}Doğum genelde 37 ile 42. haftalar arasında olur.</Txt>
       </View>
+      {left > 0 && <Stats on="card" items={[{ value: `${left} gün`, title: 'kalan süre' }, { value: `%${Math.round((day / TERM) * 100)}`, title: 'geride kalan' }]} />}
       {left < -13 && <Notice>42. hafta geçti. Doktorunla görüşmediysen bugün ara.</Notice>}
       <Txt center mut size={15}>Bu bir tahmindir, doktorunun verdiği tarih daha kesindir. Tıbbi tavsiye değildir.</Txt>
     </Hero>
-  );
-}
-
-/** Solda gün, sağda olacak şey. */
-export function DayRows({ rows }: { rows: { key: string; when: string; name: string; sub: string }[] }) {
-  const t = useTheme();
-  return (
-    <View>
-      {rows.map((r, i) => (
-        <View key={r.key} accessible style={{ flexDirection: 'row', gap: 12, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
-          <Txt w={600} c={t.acc} style={{ width: 92 }}>{r.when}</Txt>
-          <View style={{ flex: 1 }}>
-            <Txt w={600}>{r.name}</Txt>
-            <Txt mut size={15}>{r.sub}</Txt>
-          </View>
-        </View>
-      ))}
-    </View>
   );
 }
 
@@ -169,19 +178,45 @@ function ComingCard() {
   if (!list.length) return null;
   return (
     <ChartCard title="Önümüzdeki günler" text="Önceki döngülerinde aynı günlerde tekrar edenler.">
-      <DayRows rows={list.map((x) => ({ key: String(x.n), when: fmtDay(x.n), name: listing(x.names), sub: offsetText(x.offset) }))} />
+      <DayRows rows={list.map((x) => ({ key: String(x.n), when: fmtDay(x.n), date: x.n, name: listing(x.names), sub: offsetText(x.offset) }))} />
     </ChartCard>
   );
 }
 function MedCard() {
   const T = useStore((s) => s.today);
-  const some = useStore((s) => s.data.plan.ilac.length > 0);
-  return some ? <Card pad><MedRows n={T} /></Card> : null;
+  const all = useStore((s) => s.data.plan.ilac.length);
+  const done = useStore((s) => s.data.plan.ilac.filter((m) => s.data.log[T]?.t?.includes(m.id)).length);
+  if (!all) return null;
+  return <ChartCard title="İlaç ve vitaminler" text={done === all ? 'Bugünküler tamam.' : `Bugün alınan: ${done} / ${all}`} small><MedRows n={T} /></ChartCard>;
 }
 function TrackCard() {
   const T = useStore((s) => s.today);
   const some = useStore((s) => s.data.plan.takip.length > 0);
   return some ? <ChartCard title="Kendi takiplerin"><TrackerRows n={T} /></ChartCard> : null;
+}
+/** Son yedi günün ruh hali, bugün en sağda. */
+function LastWeek() {
+  const t = useTheme();
+  const T = useStore((s) => s.today);
+  const log = useStore((s) => s.data.log);
+  const days = Array.from({ length: 7 }, (_, i) => T - 6 + i);
+  if (days.filter((n) => log[n]?.m).length < 2) return null;
+  return (
+    <View style={{ gap: 8 }}>
+      <Txt w={600} accessibilityRole="header">Son yedi gün</Txt>
+      <View accessible accessibilityLabel={`Son yedi günün ruh hali: ${days.map((n) => `${fmtWeekday(n)} ${log[n]?.m ? moodName(log[n]!.m!) : 'kayıt yok'}`).join(', ')}`} style={{ flexDirection: 'row', borderRadius: ROUND.field, backgroundColor: t.fill, paddingVertical: 10, paddingHorizontal: 4 }}>
+        {days.map((n) => {
+          const m = log[n]?.m;
+          return (
+            <View key={n} style={{ flex: 1, alignItems: 'center', gap: 5 }}>
+              {m ? <Face m={m} size={28} /> : <View style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.ring }} />}
+              <Txt size={13} line={16} w={n === T ? 700 : 400} c={n === T ? t.acc : t.mut} maxFontSizeMultiplier={TIGHT}>{SHORT_DAYS[weekIndex(n)]}</Txt>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
 }
 function HowCard() {
   const T = useStore((s) => s.today);
@@ -194,6 +229,7 @@ function HowCard() {
         <LowNotice />
       )}
       <Questions n={T} />
+      {asksMood && <LastWeek />}
       <LinkButton title={g?.x?.length || g?.n ? 'Belirti ve notu gör' : 'Belirti ya da not ekle'} onPress={() => openSheet({ kind: 'day', n: T })} id="fazla" />
     </ChartCard>
   );
@@ -214,9 +250,9 @@ function SetupCard() {
         <Head style={{ flex: 1 }}>Kendine göre ayarla</Head>
         <IconButton name="kapat" label="Bu kartı kaldır" onPress={() => setSettings({ kurulum: true })} id="kurulum-kapat" />
       </View>
-      <RowButton first title="Hatırlatıcıları seç" sub="Regl yaklaşınca, ilaç saatinde ya da akşamları" onPress={() => openSheet({ kind: 'reminders' })} id="kurulum-hatirlat" />
-      {!pin && <RowButton title="Şifreyle kilitle" sub="Uygulamayı yalnız sen aç" onPress={() => openSheet({ kind: 'pin', step: 'new' })} id="kurulum-kilit" />}
-      {hasWidgets() && <RowButton title="Ana ekrana widget ekle" onPress={() => openSheet({ kind: 'widgets' })} id="kurulum-widget" />}
+      <RowButton icon="zil" first title="Hatırlatıcıları seç" sub="Regl yaklaşınca, ilaç saatinde ya da akşamları" onPress={() => openSheet({ kind: 'reminders' })} id="kurulum-hatirlat" />
+      {!pin && <RowButton icon="kilit" title="Şifreyle kilitle" sub="Uygulamayı yalnız sen aç" onPress={() => openSheet({ kind: 'pin', step: 'new' })} id="kurulum-kilit" />}
+      {hasWidgets() && <RowButton icon="kutular" title="Ana ekrana widget ekle" sub="Uygulamayı açmadan gör ve işaretle" onPress={() => openSheet({ kind: 'widgets' })} id="kurulum-widget" />}
     </Card>
   );
 }
@@ -230,7 +266,7 @@ export function Today() {
     <>
       {g ? <PregnancyHero g={g} /> : <CycleHero />}
       {/* Uyarı işaretleri gizlenemez. */}
-      {g && <Card><RowButton first title="Hangi durumda hemen aramalıyım?" onPress={() => openSheet({ kind: 'dangers' })} id="tehlike" /></Card>}
+      {g && <Card><RowButton icon="uyari" danger first title="Hangi durumda hemen aramalıyım?" onPress={() => openSheet({ kind: 'dangers' })} id="tehlike" /></Card>}
       <SilentCard />
       <SetupCard />
       {order.filter((k) => !off.includes(k) && !wrong.includes(k)).map((k) => <Fragment key={k}>{CARDS[k as CardId]?.()}</Fragment>)}

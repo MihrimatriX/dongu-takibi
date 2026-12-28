@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
+import { MONTHS, parts as partsOf } from '../core/date';
 import { FACE_OPACITY } from '../core/face';
-import { Card, Face, Head, Txt } from './base';
+import type { Day } from '../core/types';
+import { Card, Face, Head, TIGHT, Txt } from './base';
 import type { Hex } from './palette';
 import { useTheme } from './theme';
 
@@ -17,6 +19,51 @@ export function ChartCard({ title, text, small, right, children }: { title: stri
       </View>
       {children}
     </Card>
+  );
+}
+export type Stat = { value: string; title: string };
+/** Yan yana sayı kutuları. Yazı büyütülünce ya da ekran darsa alta iner. */
+export function Stats({ items, on }: { items: Stat[]; on?: 'card' }) {
+  const t = useTheme();
+  const { fontScale } = useWindowDimensions();
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      {items.map((x) => (
+        <View key={x.title} accessible accessibilityLabel={`${x.value}, ${x.title}`} style={{ flexGrow: 1, flexBasis: 0, minWidth: 88 * Math.max(1, Math.min(TIGHT, fontScale)), borderRadius: 16, backgroundColor: on ? t.card : t.fill, paddingHorizontal: 10, paddingVertical: 12, gap: 2 }}>
+          <Txt size={20} line={25} w={700} c={t.acc} center maxFontSizeMultiplier={TIGHT} numberOfLines={1} adjustsFontSizeToFit>{x.value}</Txt>
+          <Txt size={13} line={17} mut center maxFontSizeMultiplier={TIGHT}>{x.title}</Txt>
+        </View>
+      ))}
+    </View>
+  );
+}
+/** Takvim yaprağı gibi: üstte gün, altta ayın kısa adı. */
+export function DateBadge({ n }: { n: Day }) {
+  const t = useTheme();
+  const p = partsOf(n);
+  return (
+    <View style={{ width: 54, minHeight: 54, paddingVertical: 6, borderRadius: 16, backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}>
+      <Txt size={20} line={23} w={700} c={t.acc} maxFontSizeMultiplier={TIGHT}>{p.d}</Txt>
+      <Txt size={13} line={16} w={500} c={t.acc} maxFontSizeMultiplier={TIGHT}>{MONTHS[p.m]!.slice(0, 3)}</Txt>
+    </View>
+  );
+}
+/** Solda gün, sağda olacak şey. `date` varsa gün takvim yaprağı olarak çizilir. */
+export type DayRow = { key: string; when: string; name: string; sub: string; date?: Day };
+export function DayRows({ rows }: { rows: DayRow[] }) {
+  const t = useTheme();
+  return (
+    <View>
+      {rows.map((r, i) => (
+        <View key={r.key} accessible accessibilityLabel={`${r.when}: ${r.name}. ${r.sub}`} style={{ flexDirection: 'row', alignItems: r.date === undefined ? 'flex-start' : 'center', gap: 12, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+          {r.date === undefined ? <Txt w={600} c={t.acc} style={{ width: 92 }}>{r.when}</Txt> : <DateBadge n={r.date} />}
+          <View style={{ flex: 1 }}>
+            <Txt w={600}>{r.name}</Txt>
+            <Txt mut size={15}>{r.sub}</Txt>
+          </View>
+        </View>
+      ))}
+    </View>
   );
 }
 export const hidden = { importantForAccessibility: 'no-hide-descendants', accessibilityElementsHidden: true } as const;
@@ -58,14 +105,14 @@ export function SideRow({ label, sub, value, share }: { label: string; sub: stri
     </View>
   );
 }
-/** Yan yana, süreleri oranında genişleyen parçalar ve dolulukları. */
-export function Parts({ parts }: { parts: { size: number; done: number }[] }) {
+/** Yan yana, süreleri oranında genişleyen parçalar ve dolulukları; `soft` olan soluk çizilir. */
+export function Parts({ parts, tall = 14 }: { parts: { size: number; done: number; soft?: boolean }[]; tall?: number }) {
   const t = useTheme();
   return (
     <View style={{ flexDirection: 'row', gap: 3 }} {...hidden}>
       {parts.map((p, i) => (
-        <View key={i} style={{ flexGrow: p.size, flexBasis: 0, height: 14, borderRadius: 4, backgroundColor: t.fill, overflow: 'hidden' }}>
-          <View style={{ height: 14, width: `${p.done * 100}%`, backgroundColor: t.acc }} />
+        <View key={i} style={{ flexGrow: p.size, flexBasis: 0, height: tall, borderRadius: 4, backgroundColor: t.fill, overflow: 'hidden' }}>
+          <View style={{ height: tall, width: `${p.done * 100}%`, backgroundColor: p.soft ? t.mid : t.acc }} />
         </View>
       ))}
     </View>
