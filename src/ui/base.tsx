@@ -181,8 +181,10 @@ export function LinkButton({ title, size = 16, style, ...p }: Omit<BtnProps, 'ch
   );
 }
 
-/** Sığdığı kadar yan yana dizilen seçenekler. İkinci dokunuş seçimi kaldırabilsin diye aç kapa düğmesi gibi okunur. */
-/** `fit`: beş kısa seçenek dar telefonda da tek satıra yayılır; yazı büyütülünce yine alta iner. */
+/**
+ * Sığdığı kadar yan yana dizilen seçenekler. İkinci dokunuş seçimi kaldırabilsin diye aç kapa düğmesi gibi okunur.
+ * `fit`: kısa seçenekler dar telefonda da tek satıra yayılır; yazı büyütülünce yine alta iner.
+ */
 export function Options<T extends string | number>({ options, on, onPress, radio, id, label, fit }: {
   options: readonly (readonly [T, string])[]; on: (v: T) => boolean; onPress: (v: T) => void; radio?: boolean; id?: string; label?: string; fit?: boolean;
 }) {

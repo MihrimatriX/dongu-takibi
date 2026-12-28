@@ -22,14 +22,14 @@ export function MoodRow({ n }: { n: Day }) {
   const t = useTheme();
   const m = useStore((s) => s.data.log[n]?.m);
   return (
-    <View style={{ flexDirection: 'row', gap: 6 }}>
+    <View style={{ flexDirection: 'row', gap: 4 }}>
       {MOOD.map(([v, title]) => (
         <Tap
           key={v} id={`yuz-${v}`} label={`Ruh hali: ${title}`} role="checkbox" state={{ checked: m === v }} onPress={() => pick(n, 'm', v as Mood)}
           style={{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: 16, backgroundColor: t.fill, borderWidth: 2, borderColor: m === v ? t.acc : t.fill }}
         >
           <Face m={v} size={34} />
-          <Txt size={13} line={16} center w={m === v ? 600 : 400} maxFontSizeMultiplier={TIGHT}>{title}</Txt>
+          <Txt size={12} line={16} center w={m === v ? 600 : 400} maxFontSizeMultiplier={TIGHT}>{title}</Txt>
         </Tap>
       ))}
     </View>
@@ -55,7 +55,7 @@ export function Questions({ n, back, brief }: { n: Day; back?: Sheet; brief?: bo
               <LinkButton title={feelings ? 'Duyguları düzenle' : 'Ne hissettiğini ekle'} onPress={() => openSheet({ kind: 'mood', n, back })} id="duygu-ac" />
             </>
           ) : (
-            <Options id={`soru-${k}`} label={ASK[k].title} fit={k === 'f'} options={ASK[k].options as readonly (readonly [string | number, string])[]} on={(v) => g[k] === v} onPress={(v) => pick(n, k, v as never)} />
+            <Options id={`soru-${k}`} label={ASK[k].title} fit={k === 'f' || k === 'p' || k === 'e'} options={ASK[k].options as readonly (readonly [string | number, string])[]} on={(v) => g[k] === v} onPress={(v) => pick(n, k, v as never)} />
           )}
           {k === 'a' && g.a === 'farkli' && <Notice>Rengi, kokusu ya da kıvamı değişen akıntı için bir sağlık uzmanına danışmak iyi olur.</Notice>}
           {warningsFor(plan, n, g, k).map((x) => <Notice key={x}>{x}</Notice>)}
