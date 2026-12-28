@@ -108,6 +108,11 @@ function Shell() {
     if (locked) Keyboard.dismiss();
   }, [locked]);
   useEffect(() => {
+    /* Geri tuşu klavyeyi kapatır ama kutuyu odakta bırakır. Kutu bırakılınca yazılan hemen kaydedilir. */
+    const sub = Keyboard.addListener('keyboardDidHide', () => Keyboard.dismiss());
+    return () => sub.remove();
+  }, []);
+  useEffect(() => {
     /* Uygulama öne gelince gün değişmiş olabilir; açık dururken de dakikada bir bakılır. */
     const wake = () => {
       onReturn();
