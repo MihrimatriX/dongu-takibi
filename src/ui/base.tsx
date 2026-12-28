@@ -5,10 +5,11 @@ import {
 } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { faceXml } from '../core/face';
+import { grow } from '../core/grow';
 import { iconXml, type IconName } from '../core/icons';
 import type { Mood } from '../core/types';
 import type { Hex, Theme } from './palette';
-import { useTheme } from './theme';
+import { useFontScale, useTheme } from './theme';
 
 export const FONT = {
   400: 'Figtree_400Regular', 500: 'Figtree_500Medium', 600: 'Figtree_600SemiBold', 700: 'Figtree_700Bold',
@@ -20,14 +21,15 @@ export const TIGHT = 1.25;
 /** Köşeler tek yerden: basılanlar kapsül, kutular büyük yuvarlak. Alt menüyle aynı dil. */
 export const ROUND = { press: 26, chip: 24, card: 24, box: 20, field: 16, sheet: 28 } as const;
 
-type TxtProps = TextProps & { size?: number; w?: Weight; c?: Hex; mut?: boolean; line?: number; center?: boolean };
-export function Txt({ size = 17, w = 400, c, mut, line, center, style, ...rest }: TxtProps) {
+type TxtProps = Omit<TextProps, 'allowFontScaling'> & { size?: number; w?: Weight; c?: Hex; mut?: boolean; line?: number; center?: boolean };
+export function Txt({ size = 17, w = 400, c, mut, line, center, style, maxFontSizeMultiplier, ...rest }: TxtProps) {
   const t = useTheme();
+  const k = grow(size, useFontScale(), maxFontSizeMultiplier ?? 1.5);
   const s: TextStyle = {
-    fontFamily: FONT[w], fontSize: size, lineHeight: line ?? Math.round(size * 1.4),
+    fontFamily: FONT[w], fontSize: size * k, lineHeight: (line ?? Math.round(size * 1.4)) * k,
     color: c ?? (mut ? t.mut : t.ink), ...(center ? { textAlign: 'center' } : {}),
   };
-  return <Text maxFontSizeMultiplier={1.5} {...rest} style={[s, style]} />;
+  return <Text {...rest} allowFontScaling={false} style={[s, style]} />;
 }
 export const Head = ({ children, size = 19, ...p }: TxtProps) => (
   <Txt accessibilityRole="header" size={size} w={600} line={Math.round(size * 1.25)} {...p}>{children}</Txt>

@@ -7,6 +7,7 @@ import { createCalc } from '../src/core/calc';
 import { decodeBackup, decodePlan, encodeBackup, encodePlan } from '../src/core/codec';
 import { demoData } from '../src/core/demo';
 import { doctorReport, reportText } from '../src/core/doctor';
+import { grow } from '../src/core/grow';
 import { ARTICLES, articleOf, articleText, GUIDE_GROUPS, searchGuide, TIPS, tipsFor } from '../src/core/guide';
 import { ICONS } from '../src/core/icons';
 import { checksOf, dayParts, habitOf, journalOf, quickSymptoms, sameDay, symptomRows, versusLast } from '../src/core/insight';
@@ -137,4 +138,12 @@ test('ad ve simge: her yerde Nar, uygulamanın kimliği eski yedekler için ayn�
   for (const f of [app.icon, app.android.adaptiveIcon.foregroundImage, app.android.adaptiveIcon.monochromeImage, app.web.favicon]) assert.ok(existsSync(f), f);
   assert.doesNotMatch(narXml('#fff', '#000', '#888'), /undefined|NaN/);
   assert.ok(NUM_IDS.every((k) => NUMS[k].icon in ICONS));
+});
+
+test('yazı boyutu: normalde değişmez, üst sınırı geçmez, başlık düz yazı kadar punto alır', () => {
+  for (const size of [12.5, 17, 23, 32]) assert.equal(grow(size, 1, 1.5), 1);
+  assert.equal(17 * grow(17, 2, 1.5), 25.5);
+  assert.equal(32 * grow(32, 2, 1.5), 40.5);
+  assert.equal(grow(13, 2, 1), 1);
+  assert.ok(grow(17, 0.85, 1.5) < 1);
 });
