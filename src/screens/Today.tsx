@@ -11,6 +11,7 @@ import { hasReminders } from '../core/reminders';
 import { greeting, listing } from '../core/text';
 import type { Pregnancy } from '../core/types';
 import * as touch from '../platform/touch';
+import { hasWidgets } from '../platform/widget';
 import { edit, lockNow, openSheet, setSettings, useStore } from '../store';
 import { Button, Card, Head, Icon, IconButton, LinkButton, Notice, RowButton, Tap, TIGHT, Txt } from '../ui/base';
 import { ChartCard } from '../ui/charts';
@@ -215,7 +216,7 @@ function SetupCard() {
       </View>
       <RowButton first title="Hatırlatıcıları seç" sub="Regl yaklaşınca, ilaç saatinde ya da akşamları" onPress={() => openSheet({ kind: 'reminders' })} id="kurulum-hatirlat" />
       {!pin && <RowButton title="Şifreyle kilitle" sub="Uygulamayı yalnız sen aç" onPress={() => openSheet({ kind: 'pin', step: 'new' })} id="kurulum-kilit" />}
-      <RowButton title="Ana ekrana widget ekle" onPress={() => openSheet({ kind: 'widgets' })} id="kurulum-widget" />
+      {hasWidgets() && <RowButton title="Ana ekrana widget ekle" onPress={() => openSheet({ kind: 'widgets' })} id="kurulum-widget" />}
     </Card>
   );
 }

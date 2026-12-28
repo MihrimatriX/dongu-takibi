@@ -47,14 +47,15 @@ Telefonda **USB hata ayıklama** açılır, telefon kabloyla bağlanır. Sonra y
 cd C:\
 git clone https://github.com/MihrimatriX/dongu-takibi.git dongu
 cd dongu
-$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk" }
+${env:ORG_GRADLE_PROJECT_expo.android.cmakeObjectPathMax} = "0"
 npm ci
 npx expo run:android --variant release
 ```
 
 Uygulama telefona kurulup açılır. Dosyanın kendisi `android\app\build\outputs\apk\release` klasöründedir.
 
-- Klasör yolu kısa kalsın (`C:\dongu` gibi). Uzun yolda Windows'un 260 karakter sınırı derlemeyi durdurur.
+- Klasör yolu kısa kalsın (`C:\dongu` gibi) ve `cmakeObjectPathMax` satırı atlanmasın. İkisi de Windows'un 260 karakter sınırı içindir; satır olmazsa derleme `ninja: error: mkdir(...)` ile durur.
 - `--variant release` gereklidir. `INTERNET` izni kapalı olduğu için geliştirme sürümü Metro'ya bağlanamaz. Kod geliştirirken `app.json` içindeki `blockedPermissions` listesinden `android.permission.INTERNET` satırını geçici olarak çıkar.
 - Widget, dosyaya kaydetme ve şifreli yedek kendi yerel kodunu kullanır, bu yüzden Expo Go içinde görünmez.
 

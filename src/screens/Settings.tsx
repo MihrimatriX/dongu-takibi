@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { fmtDay } from '../core/date';
+import { fmtDay, fmtFull } from '../core/date';
 import { COLORS, LIMIT, MODES } from '../core/lists';
 import { hasPin } from '../core/lock';
 import { hasWidgets } from '../platform/widget';
@@ -55,6 +55,8 @@ export function Settings() {
   const plan = useStore((s) => s.data.plan);
   const demo = useStore((s) => s.demo);
   const pin = useStore((s) => hasPin(s.lock));
+  const today = useStore((s) => s.today);
+  const backedUp = useStore((s) => s.backedUp);
   const average = useStore((x) => !!x.calc.cycle.next && !x.calc.cycle.next.rough);
   const s = plan.ayar;
   const g = plan.geb;
@@ -114,7 +116,7 @@ export function Settings() {
           </Part>
           <Part title="Kayıtların">
             <Card>
-              <RowButton first title="Yedek al" sub="Dosya telefonda senin seçtiğin yere kaydedilir" onPress={() => openSheet({ kind: 'backup' })} id="ayar-yedek" />
+              <RowButton first title="Yedek al" sub={backedUp === null ? 'Henüz yedek almadın' : `Son yedek: ${backedUp === today ? 'bugün' : fmtFull(backedUp)}`} onPress={() => openSheet({ kind: 'backup' })} id="ayar-yedek" />
               <RowButton title="Yedekten geri yükle" onPress={() => openSheet({ kind: 'restore' })} id="ayar-yukle" />
               <RowButton title="Doktor için özet" onPress={() => openSheet({ kind: 'doctor' })} id="ayar-doktor" />
               <RowButton title="Verilerin ve kaynaklar" onPress={() => openSheet({ kind: 'about' })} id="ayar-hakkinda" />

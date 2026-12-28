@@ -35,6 +35,14 @@
     "tsx": "^4.23.16",
     "typescript": "~6.0.3"
   },
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.28"
+    },
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    }
+  },
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
