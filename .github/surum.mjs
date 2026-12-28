@@ -1,6 +1,6 @@
 /*
- * Yeni sürümün numarasını verir, app.json'a yazar, sürüm notlarını hazırlar. Yalnız GitHub Actions içinde çalışır;
- * app.json'daki değişiklik depoya geri gönderilmez.
+ * Yeni sürümün numarasını verir, app.json'a yazar, sürüm notlarını hazırlar. Kendi başına çalıştırılmaz: `npm run surum`
+ * (araclar/surum.mjs) ve GitHub Actions onu deponun ayrı bir kopyasında çağırır, app.json'daki değişiklik geri gönderilmez.
  *
  * Son etiketten sonra son hane kendiliğinden bir artar (v1.0.3 → 1.0.4). Büyük bir değişiklikte
  * app.json içindeki `version` elle yükseltilir (1.1.0 gibi); etiketlerden büyükse o kullanılır.

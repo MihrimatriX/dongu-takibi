@@ -31,6 +31,7 @@ Tahminler kendi geçmişinin ortalamasıdır. Tıbbi tavsiye ya da korunma yönt
 | `src/widget` | Ana ekran widget'ları |
 | `src/platform` | Telefonla konuşan ince katman |
 | `modules/dosya` | Dosya kaydetme ve yedek şifreleme (Kotlin) |
+| `araclar` | Sürüm çıkaran betik |
 | `docs` | Tanıtım sayfası ve gizlilik politikası (GitHub Pages) |
 
 ## Kendi bilgisayarında derleme (Windows)
@@ -63,28 +64,37 @@ Kod denetimleri: `npm run check` ve `npm test`.
 
 ## Yeni sürüm
 
-`main` dalında uygulama her değiştiğinde GitHub Actions denetler, APK derler, imzalar ve **Releases** altına koyar. README ya da `docs` değişince yeni sürüm çıkmaz.
-
-- Son hane kendiliğinden artar: v1.0.3'ten sonra v1.0.4.
-- Büyük bir değişiklikte `app.json` içindeki `version` elle yükseltilir (`1.1.0` gibi), sonraki sürüm onunla çıkar.
-- Sürüm çıkarmadan göndermek için gönderim notuna `[skip ci]` eklenir.
-- Sürüm notları gönderim notlarından oluşur.
-
-### İmza anahtarı (bir kez)
-
-Anahtar tanımlı değilse APK yine derlenir (**Actions > Sürüm > Artifacts**) ama Releases'e konmaz: o dosya herkeste bulunan deneme anahtarıyla imzalıdır, dağıtılmamalıdır.
-
-Depo klasöründe, PowerShell'de:
+Değişiklikler commit edilip `main`'e gönderildikten sonra, depo klasöründe:
 
 ```powershell
-& "$env:JAVA_HOME\bin\keytool.exe" -genkeypair -storetype PKCS12 -keystore "$HOME\dongu-imza.p12" -alias dongu -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Dongu takibi"
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\dongu-imza.p12")) | gh secret set ANDROID_KEYSTORE_BASE64
-gh secret set ANDROID_KEYSTORE_PASSWORD
+npm run surum
 ```
 
-İlk komut bir şifre belirletir, sonuncusu aynı şifreyi sorar. `dongu-imza.p12` dosyasını ve şifresini güvenli bir yerde sakla: kaybolursa kurulu uygulamalar bir daha güncellenemez.
+Tipleri ve testleri denetler, APK'yı derler, imzalar ve GitHub'da **Releases** altına koyar. Her şey bu bilgisayarda olur, ücretli bir hizmet gerekmez. İlk seferde uzun sürer, sonrakiler kısadır.
 
-Bilgisayarda derlenen uygulama başka bir anahtarla imzalıdır. Releases'teki dosya onun üstüne kurulmaz; önce uygulamadan yedek al, uygulamayı kaldır, yenisini kur, yedeği geri yükle.
+- Yayınlamadan denemek için: `npm run surum -- --dene`. APK `dist` klasöründe kalır.
+- Son hane kendiliğinden artar: v1.0.3'ten sonra v1.0.4. Büyük bir değişiklikte `app.json` içindeki `version` elle yükseltilir (`1.1.0` gibi), sonraki sürüm onunla çıkar.
+- Sürüm notları commit başlıklarından oluşur.
+- Derleme `C:\dongu-surum` klasöründe yapılır. Silinebilir, gerekince yeniden oluşur.
+- Gerekenler yukarıdaki derleme bölümündekilerle aynıdır; yayınlamak için ayrıca GitHub CLI ister (`winget install GitHub.cli`, sonra `gh auth login`).
+
+### İmza anahtarı
+
+İlk sürümde kendiliğinden oluşur ve kullanıcı klasöründeki `Dongu-Imza-Anahtari` içinde durur: `dongu-imza.p12` anahtar, `parola.txt` şifresi. Depoya girmez.
+
+**Bu klasörü güvenli bir yere yedekle.** Kaybolursa kurulu uygulamalar bir daha güncellenemez.
+
+`npx expo run:android` ile kurulan uygulama başka bir anahtarla imzalıdır. Releases'teki dosya onun üstüne kurulmaz; önce uygulamadan yedek al, uygulamayı kaldır, yenisini kur, yedeği geri yükle.
+
+### GitHub'da derlemek istersen
+
+**Actions > Sürüm > Run workflow** aynı işi GitHub'ın makinelerinde yapar. Hesabın ödeme durumu buna izin vermiyorsa çalışmaz. İmzalayıp yayınlaması için anahtarın bir kez tanımlanması gerekir:
+
+```powershell
+$k = "$HOME\Dongu-Imza-Anahtari"
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$k\dongu-imza.p12")) | gh secret set ANDROID_KEYSTORE_BASE64
+Get-Content "$k\parola.txt" -Raw | gh secret set ANDROID_KEYSTORE_PASSWORD
+```
 
 ## Tanıtım sayfası
 
@@ -92,5 +102,7 @@ Bilgisayarda derlenen uygulama başka bir anahtarla imzalıdır. Releases'teki d
 
 ## Google Play
 
-1. Kendi imza anahtarını oluştur (`eas.json` hazır).
+Google Play ücretli bir geliştirici hesabı ister; uygulamayı kullanmak ya da paylaşmak için gerekmez. İstersen:
+
+1. `eas.json` hazır, yükleme anahtarı olarak yukarıdaki anahtar kullanılabilir.
 2. Play'in sağlık uygulaması beyanını doldur. Gizlilik politikası, tanıtım sayfası yayınlanınca `https://mihrimatrix.github.io/dongu-takibi/gizlilik.html` adresinde olur.

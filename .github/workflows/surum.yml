@@ -1,11 +1,9 @@
-# main dalında uygulama her değiştiğinde yeni bir sürüm çıkarır: denetler, derler, imzalar, GitHub Releases'e koyar.
+# Sürüm bilgisayarda `npm run surum` ile çıkar. Bu akış aynı işi GitHub'da yapar ve yalnız elle başlatılır (Actions > Sürüm > Run workflow),
+# çünkü kapalı depoda GitHub'ın makineleri hesabın ödeme durumuna bağlıdır; her gönderimde boşuna hata vermesin.
+# Denetler, derler, imzalar, GitHub Releases'e koyar.
 # Numarayı .github/surum.mjs verir. İmza anahtarı tanımlı değilse yalnız derler; dosya çalışmanın sayfasında "Artifacts" altındadır.
 name: Sürüm
 on:
-  push:
-    branches: [main]
-    # yalnız uygulama değişince çalışsın; README ya da site değişince yeni sürüm çıkmasın
-    paths: ['src/**', 'assets/**', 'modules/**', 'patches/**', 'app.json', 'index.ts', 'package-lock.json', '.github/surum.mjs', '.github/workflows/surum.yml']
   workflow_dispatch:
 permissions:
   contents: read

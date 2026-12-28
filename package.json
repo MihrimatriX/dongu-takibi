@@ -50,6 +50,7 @@
     "web": "expo start --web",
     "test": "tsx --test test/*.test.ts test/*.test.mts",
     "check": "tsc --noEmit",
+    "surum": "node araclar/surum.mjs",
     "postinstall": "patch-package"
   },
   "private": true,
