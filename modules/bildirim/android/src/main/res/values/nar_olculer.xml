@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kapalı bildirimde uygulamaya kalan yükseklik: Android 12'de 48dp, öncesinde 39dp. -->
+<resources>
+  <dimen name="nar_yuz_boyu">38dp</dimen>
+  <dimen name="nar_yuz_boslugu">2dp</dimen>
+</resources>

@@ -139,6 +139,8 @@ function decodeSettings(x: unknown): Settings {
   for (const k of ['dogurgan', 'hormon', 'regl', 'uyari', 'ran', 'ruh', 'gizli', 'wgizli', 'kurulum'] as const) if (typeof x[k] === 'boolean') out[k] = x[k];
   for (const k of ['saat', 'ruhSaat'] as const) out[k] = minute(x[k]) ?? out[k];
   if ([1, 2, 3, 5].includes(x.gun as number)) out.gun = x.gun as number;
+  /* Yüzler konuyu belli eder: seçilmemişse yalnız konusu zaten görünen bildirimde çıkar. */
+  out.hizli = typeof x.hizli === 'boolean' ? x.hizli : !out.gizli;
   out.ad = text(x.ad, LIMIT.name);
   out.gizliMetin = text(x.gizliMetin, 40);
   out.renk = COLORS.find((c) => c[0] === x.renk)?.[0] ?? out.renk;

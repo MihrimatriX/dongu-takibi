@@ -15,3 +15,8 @@ export const openFile = () =>
     input.oncancel = () => done(null);
     input.click();
   });
+
+export type Folder = { uri: string; ad: string; telefonda: boolean };
+export const pickFolder = async (): Promise<Folder | null> => ({ uri: 'web', ad: 'Documents/Nar', telefonda: true });
+export const writeFolder = async (_uri: string, _name: string, _prefix: string, _keep: number, _text: string): Promise<void> => undefined;
+export const dropFolder = (_uri: string) => undefined;

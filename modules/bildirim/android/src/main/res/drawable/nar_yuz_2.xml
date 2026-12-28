@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- src/core/face.ts içindeki yüzle aynı çizim; test/bildirim.test.ts karşılaştırır. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="32dp"
+  android:height="32dp"
+  android:viewportWidth="32"
+  android:viewportHeight="32">
+  <path
+    android:fillAlpha=".3"
+    android:fillColor="@color/nar_yuz"
+    android:pathData="M1 16a15 15 0 1 0 30 0a15 15 0 1 0 -30 0z" />
+  <path
+    android:fillColor="@color/nar_yazi"
+    android:pathData="M9.3 13.6a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0zM19.3 13.6a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0z" />
+  <path
+    android:pathData="M10 22.4q6-4.2 12 0"
+    android:strokeColor="@color/nar_yazi"
+    android:strokeLineCap="round"
+    android:strokeLineJoin="round"
+    android:strokeWidth="1.8" />
+</vector>

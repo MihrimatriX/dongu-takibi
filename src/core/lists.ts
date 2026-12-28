@@ -82,7 +82,7 @@ export const HIDDEN_TEXT = 'Bir hatırlatman var';
 export const emptySettings = (): Settings => ({
   ad: '', renk: 'gul', tema: '', kapali: [], sira: CARDS.map((x) => x[0]),
   dogurgan: false, hormon: false,
-  regl: false, gun: 2, saat: 20 * 60, uyari: false, ran: true, ruh: false, ruhSaat: 21 * 60 + 30,
+  regl: false, gun: 2, saat: 20 * 60, uyari: false, ran: true, ruh: false, ruhSaat: 21 * 60 + 30, hizli: false,
   gizli: true, gizliMetin: '', wgizli: true, kurulum: false,
 });
 /** Olağan döngü uzunluğu; dışındakiler kendiliğinden ortalamaya katılmaz. */

@@ -40,7 +40,7 @@ export const onTime = () =>
 /** Telefonun izin ekranını açar, kişi dönünce biter. */
 export const askOnTime = () => Notifications.requestExactAlarmPermissionsAsync().then((p) => p.granted, () => false);
 
-const keyOf = (r: Reminder) => `${PREFIX}${r.at.getTime()}-${r.title}-${r.body}`;
+const keyOf = (r: Reminder) => `${PREFIX}${r.at.getTime()}-${r.title}-${r.body}${r.ask === undefined ? '' : '-yuz'}`;
 
 /**
  * Telefon uygulamayı zorla durdurunca (ayarlardan ya da pil koruması) kurulu alarmları siler, ama
@@ -50,7 +50,7 @@ let started = false;
 /** Hatırlatmalar tam saatli kuruldu mu? İzin sonradan verilince hepsi bir kez daha kurulur. */
 let exact = false;
 
-async function sync(list: Reminder[]) {
+async function sync(list: Reminder[], hidden: boolean) {
   const old = await Notifications.getAllScheduledNotificationsAsync();
   const mine = new Set(old.map((x) => x.identifier).filter((x) => x.startsWith(PREFIX)));
   const want = new Map(list.map((r) => [keyOf(r), r]));
@@ -64,7 +64,8 @@ async function sync(list: Reminder[]) {
     if (started && mine.has(identifier)) continue;
     await Notifications.scheduleNotificationAsync({
       identifier,
-      content: { title: r.title, body: r.body },
+      /* Yüzleri modules/bildirim çizer; konu gizliyse altlarına adları yazılmaz. */
+      content: { title: r.title, body: r.body, ...(r.ask === undefined ? {} : { data: { yuz: r.ask, gizli: hidden } }) },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: CHANNEL },
     });
   }
@@ -74,8 +75,8 @@ async function sync(list: Reminder[]) {
 
 let queue: Promise<void> = Promise.resolve();
 /** Bekleyen hatırlatmaları listeyle aynı hale getirir. Çağrılar sıraya girer. */
-export const syncReminders = (list: Reminder[]) =>
-  (queue = queue.then(() => sync(list)).catch((e: unknown) => console.warn('Hatırlatmalar kurulamadı', e)));
+export const syncReminders = (list: Reminder[], hidden: boolean) =>
+  (queue = queue.then(() => sync(list, hidden)).catch((e: unknown) => console.warn('Hatırlatmalar kurulamadı', e)));
 
 /** Bildirimin nasıl görüneceğini hemen gösterir. */
 export async function showSample(title: string, body: string) {

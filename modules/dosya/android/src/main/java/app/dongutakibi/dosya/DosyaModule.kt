@@ -1,7 +1,6 @@
 package app.dongutakibi.dosya
 
 import android.app.Activity
-import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -15,10 +14,8 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.IOException
-import java.io.OutputStream
 
-/** Kaydetme ekranı, yedek şifresi ve ekran perdesi. Telefonun kendi "Kaydet" ekranını açar ve yazıyı kişinin seçtiği yere yazar. */
+/** Kaydetme ekranı, otomatik yedeğin klasörü, yedek şifresi ve ekran perdesi. Telefonun kendi "Kaydet" ekranını açar ve yazıyı kişinin seçtiği yere yazar. */
 class DosyaModule : Module() {
   @Volatile private var perde = false
 
@@ -26,9 +23,11 @@ class DosyaModule : Module() {
     Name("Dosya")
 
     lateinit var launcher: AppContextActivityResultLauncher<String, Uri?>
+    lateinit var klasorSecici: AppContextActivityResultLauncher<String, Uri?>
 
     RegisterActivityContracts {
       launcher = registerForActivityResult(YeniDosya())
+      klasorSecici = registerForActivityResult(KlasorSec())
     }
 
     /* Kaydedildiyse true, vazgeçildiyse false döner; yazılamazsa hata verir. */
@@ -37,12 +36,26 @@ class DosyaModule : Module() {
       if (uri == null) {
         false
       } else {
-        val resolver = appContext.reactContext?.contentResolver ?: throw Exceptions.ReactContextLost()
         withContext(Dispatchers.IO) {
-          bosalt(resolver, uri).use { it.write(metin.toByteArray(Charsets.UTF_8)) }
+          Klasor.bosalt(resolver, uri).use { it.write(metin.toByteArray(Charsets.UTF_8)) }
         }
         true
       }
+    }
+
+    /* Seçilen klasörün izni telefon yeniden açılınca da sürer. Vazgeçildiyse null döner. */
+    AsyncFunction("klasorSec") Coroutine { ->
+      klasorSecici.launch("")?.let {
+        resolver.takePersistableUriPermission(it, OKU_YAZ)
+        withContext(Dispatchers.IO) { Klasor.tanit(resolver, it) }
+      }
+    }
+    AsyncFunction("klasoreYaz") Coroutine { klasor: String, ad: String, onek: String, sakla: Int, metin: String ->
+      withContext(Dispatchers.IO) { Klasor.yaz(resolver, Uri.parse(klasor), ad, onek, sakla, metin) }
+    }
+    AsyncFunction("klasorBirak") { klasor: String ->
+      runCatching { resolver.releasePersistableUriPermission(Uri.parse(klasor), OKU_YAZ) }
+      Unit
     }
 
     /* Son uygulamalar ekranında ve ekran görüntüsünde içerik görünmez. Ekran henüz yoksa açılınca uygulanır. */
@@ -55,11 +68,20 @@ class DosyaModule : Module() {
     AsyncFunction("sifrele") Coroutine { metin: String, sifre: String, tur: Int ->
       withContext(Dispatchers.Default) { Sifre.sifrele(metin, sifre, tur) }
     }
+    /* Otomatik yedek şifreyi değil, ondan bir kez üretilen anahtarı kullanır. */
+    AsyncFunction("anahtarYap") Coroutine { sifre: String, tur: Int ->
+      withContext(Dispatchers.Default) { Sifre.anahtarYap(sifre, tur) }
+    }
+    AsyncFunction("kilitle") Coroutine { metin: String, anahtar: String ->
+      withContext(Dispatchers.Default) { Sifre.kilitle(metin, anahtar) }
+    }
     /* Şifre yanlışsa ya da dosya bozulmuşsa null döner. */
     AsyncFunction("coz") Coroutine { veri: String, sifre: String, tuz: String, iv: String, tur: Int ->
       withContext(Dispatchers.Default) { Sifre.coz(veri, sifre, tuz, iv, tur) }
     }
   }
+
+  private val resolver get() = appContext.reactContext?.contentResolver ?: throw Exceptions.ReactContextLost()
 
   /** Uygulama açılırken JS iş parçacığından da çağrılabilir; pencereye yalnız ekranın kendi iş parçacığı dokunabilir. */
   private fun perdeyiUygula() {
@@ -69,16 +91,16 @@ class DosyaModule : Module() {
       else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
   }
+}
 
-  /** Var olan bir dosyanın üstüne kaydedilirse eski yazının sonu kalmasın diye önce boşaltarak açar. */
-  private fun bosalt(resolver: ContentResolver, uri: Uri): OutputStream {
-    val stream = try {
-      resolver.openOutputStream(uri, "wt")
-    } catch (_: Exception) {
-      resolver.openOutputStream(uri, "w")
-    }
-    return stream ?: throw IOException("Dosya yazmak için açılamadı")
-  }
+private const val OKU_YAZ = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+
+private class KlasorSec : AppContextActivityResultContract<String, Uri?> {
+  override fun createIntent(context: Context, input: String): Intent =
+    Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(OKU_YAZ or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+
+  override fun parseResult(input: String, resultCode: Int, intent: Intent?): Uri? =
+    if (resultCode == Activity.RESULT_OK) intent?.data else null
 }
 
 private class YeniDosya : AppContextActivityResultContract<String, Uri?> {

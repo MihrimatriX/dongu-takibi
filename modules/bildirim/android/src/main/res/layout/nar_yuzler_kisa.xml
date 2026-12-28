@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bildirim kapalıyken görünen hali. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:orientation="horizontal">
+  <ImageButton
+    android:id="@+id/yuz1"
+    android:layout_width="0dp"
+    android:layout_height="@dimen/nar_yuz_boyu"
+    android:layout_weight="1"
+    android:background="?android:attr/selectableItemBackgroundBorderless"
+    android:contentDescription="Çok kötü"
+    android:padding="@dimen/nar_yuz_boslugu"
+    android:scaleType="fitCenter"
+    android:src="@drawable/nar_yuz_1" />
+  <ImageButton
+    android:id="@+id/yuz2"
+    android:layout_width="0dp"
+    android:layout_height="@dimen/nar_yuz_boyu"
+    android:layout_weight="1"
+    android:background="?android:attr/selectableItemBackgroundBorderless"
+    android:contentDescription="Kötü"
+    android:padding="@dimen/nar_yuz_boslugu"
+    android:scaleType="fitCenter"
+    android:src="@drawable/nar_yuz_2" />
+  <ImageButton
+    android:id="@+id/yuz3"
+    android:layout_width="0dp"
+    android:layout_height="@dimen/nar_yuz_boyu"
+    android:layout_weight="1"
+    android:background="?android:attr/selectableItemBackgroundBorderless"
+    android:contentDescription="Orta"
+    android:padding="@dimen/nar_yuz_boslugu"
+    android:scaleType="fitCenter"
+    android:src="@drawable/nar_yuz_3" />
+  <ImageButton
+    android:id="@+id/yuz4"
+    android:layout_width="0dp"
+    android:layout_height="@dimen/nar_yuz_boyu"
+    android:layout_weight="1"
+    android:background="?android:attr/selectableItemBackgroundBorderless"
+    android:contentDescription="İyi"
+    android:padding="@dimen/nar_yuz_boslugu"
+    android:scaleType="fitCenter"
+    android:src="@drawable/nar_yuz_4" />
+  <ImageButton
+    android:id="@+id/yuz5"
+    android:layout_width="0dp"
+    android:layout_height="@dimen/nar_yuz_boyu"
+    android:layout_weight="1"
+    android:background="?android:attr/selectableItemBackgroundBorderless"
+    android:contentDescription="Çok iyi"
+    android:padding="@dimen/nar_yuz_boslugu"
+    android:scaleType="fitCenter"
+    android:src="@drawable/nar_yuz_5" />
+</LinearLayout>

@@ -202,6 +202,7 @@ export const ARTICLES: readonly Article[] = [
     id: 'gizlilik', group: 'nar', icon: 'kilit', title: 'Kayıtların nerede duruyor?', lead: 'Yalnız bu telefonda.',
     parts: [
       { p: 'Nar’ın internet izni yok. Android, izni olmayan bir uygulamanın internete bağlanmasına izin vermez; bu yüzden kayıtların bir yere gitmez. Hesap, reklam ve ölçüm de yok.' },
+      { h: 'Kayıtların kaybolmasın', p: 'Ayarlar’daki otomatik yedek, kayıtlarını şifreleyip seçtiğin klasöre kendisi yazar. Klasör telefonun içindeyse ara sıra dışarıya da bir kopya al.' },
       { h: 'Telefonu değiştirirken', p: 'Ayarlar’dan yedek al, dosyayı yeni telefona taşı ve “Yedekten geri yükle” de. Yedeğe şifre koyabilirsin; şifreyi unutursan açılamaz.' },
       { h: 'Yanındakilerden gizlemek için', list: ['4 haneli şifre ya da parmak izi', 'Son uygulamalarda ekranı gizleme', 'Bildirimde konu yazmama', 'Widget’larda yalnız sayı gösterme'] },
     ],

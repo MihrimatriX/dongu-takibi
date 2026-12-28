@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- src/ui/palette.ts içindeki "gul" rengi. -->
+<resources>
+  <color name="nar_yuz">#8c3552</color>
+  <color name="nar_yuz_ustu">#ffffff</color>
+  <color name="nar_yazi">#271f22</color>
+</resources>

@@ -11,6 +11,7 @@ import { dayIn, isPregnantDay, nextUp, TERM, trimester, weekOf, weeksText } from
 import { hasReminders } from '../core/reminders';
 import { greeting, listing } from '../core/text';
 import type { Day, Pregnancy } from '../core/types';
+import { canSeal } from '../platform/cipher';
 import * as touch from '../platform/touch';
 import { hasWidgets } from '../platform/widget';
 import { edit, lockNow, openSheet, setSettings, useStore } from '../store';
@@ -294,10 +295,22 @@ function SilentCard() {
   const on = useStore((s) => !s.demo && hasReminders(s.data.plan));
   return <PhoneLimits on={on} brief />;
 }
+/** Otomatik yedek sessizce durmasın. */
+function BackupCard() {
+  const failed = useStore((s) => !s.demo && !!s.auto?.hata);
+  if (!failed) return null;
+  return (
+    <Notice title="Otomatik yedek alınamadı.">
+      <Txt>Klasör silinmiş, taşınmış ya da dolmuş olabilir.</Txt>
+      <LinkButton title="Düzelt" onPress={() => openSheet({ kind: 'auto' })} id="oto-uyari" />
+    </Notice>
+  );
+}
 /** İlk açılıştan sonra bir kez çıkan öneriler. */
 function SetupCard() {
   const show = useStore((s) => !s.data.plan.ayar.kurulum && !s.demo);
   const pin = useStore((s) => hasPin(s.lock));
+  const auto = useStore((s) => !!s.auto);
   if (!show) return null;
   return (
     <Card>
@@ -307,6 +320,7 @@ function SetupCard() {
       </View>
       <RowButton icon="zil" first title="Hatırlatıcıları seç" sub="Regl yaklaşınca, ilaç saatinde ya da akşamları" onPress={() => openSheet({ kind: 'reminders' })} id="kurulum-hatirlat" />
       {!pin && <RowButton icon="kilit" title="Şifreyle kilitle" sub="Uygulamayı yalnız sen aç" onPress={() => openSheet({ kind: 'pin', step: 'new' })} id="kurulum-kilit" />}
+      {canSeal && !auto && <RowButton icon="dongu" title="Otomatik yedek aç" sub="Uygulama silinse de kayıtların kalsın" onPress={() => openSheet({ kind: 'auto' })} id="kurulum-oto" />}
       {hasWidgets() && <RowButton icon="kutular" title="Ana ekrana widget ekle" sub="Uygulamayı açmadan gör ve işaretle" onPress={() => openSheet({ kind: 'widgets' })} id="kurulum-widget" />}
     </Card>
   );
@@ -323,6 +337,7 @@ export function Today() {
       {/* Uyarı işaretleri gizlenemez. */}
       {g && <Card><RowButton icon="uyari" danger first title="Hangi durumda hemen aramalıyım?" onPress={() => openSheet({ kind: 'dangers' })} id="tehlike" /></Card>}
       <SilentCard />
+      <BackupCard />
       <SetupCard />
       {order.filter((k) => !off.includes(k) && !wrong.includes(k)).map((k) => <Fragment key={k}>{CARDS[k as CardId]?.()}</Fragment>)}
     </>

@@ -3,7 +3,7 @@
     "name": "Nar",
     "slug": "dongutakibi",
     "scheme": "dongutakibi",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -89,8 +89,8 @@
                 "dark": "#b3a6aa"
               },
               "numbersSelectorColor": {
-                "light": "#b5a9ad",
-                "dark": "#645a5e"
+                "light": "#d5ccd0",
+                "dark": "#4f4549"
               }
             },
             "datePicker": {
@@ -118,6 +118,7 @@
           }
         }
       ],
+      "./araclar/saat-secici.js",
       [
         "expo-local-authentication",
         {

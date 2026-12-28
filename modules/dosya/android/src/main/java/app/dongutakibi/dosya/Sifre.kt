@@ -15,25 +15,37 @@ internal object Sifre {
   private const val ETIKET = 128
 
   fun sifrele(metin: String, sifre: String, tur: Int): Map<String, String> {
-    val rastgele = SecureRandom()
-    val tuz = ByteArray(16).also(rastgele::nextBytes)
-    val iv = ByteArray(12).also(rastgele::nextBytes)
-    val veri = makine(Cipher.ENCRYPT_MODE, sifre, tuz, iv, tur).doFinal(metin.toByteArray(Charsets.UTF_8))
-    return mapOf("tuz" to yaz(tuz), "iv" to yaz(iv), "veri" to yaz(veri))
+    val tuz = rastgele(16)
+    return mapOf("tuz" to yaz(tuz)) + kilitle(metin, anahtar(sifre.toByteArray(Charsets.UTF_8), tuz, tur))
+  }
+
+  fun anahtarYap(sifre: String, tur: Int): Map<String, String> {
+    val tuz = rastgele(16)
+    return mapOf("tuz" to yaz(tuz), "anahtar" to yaz(anahtar(sifre.toByteArray(Charsets.UTF_8), tuz, tur)))
+  }
+
+  fun kilitle(metin: String, anahtar: String): Map<String, String> = kilitle(metin, oku(anahtar))
+
+  private fun kilitle(metin: String, anahtar: ByteArray): Map<String, String> {
+    val iv = rastgele(12)
+    val veri = makine(Cipher.ENCRYPT_MODE, anahtar, iv).doFinal(metin.toByteArray(Charsets.UTF_8))
+    return mapOf("iv" to yaz(iv), "veri" to yaz(veri))
   }
 
   fun coz(veri: String, sifre: String, tuz: String, iv: String, tur: Int): String? =
     try {
-      String(makine(Cipher.DECRYPT_MODE, sifre, oku(tuz), oku(iv), tur).doFinal(oku(veri)), Charsets.UTF_8)
+      String(makine(Cipher.DECRYPT_MODE, anahtar(sifre.toByteArray(Charsets.UTF_8), oku(tuz), tur), oku(iv)).doFinal(oku(veri)), Charsets.UTF_8)
     } catch (_: GeneralSecurityException) {
       null
     } catch (_: IllegalArgumentException) {
       null
     }
 
-  private fun makine(yon: Int, sifre: String, tuz: ByteArray, iv: ByteArray, tur: Int): Cipher =
+  private fun rastgele(n: Int) = ByteArray(n).also(SecureRandom()::nextBytes)
+
+  private fun makine(yon: Int, anahtar: ByteArray, iv: ByteArray): Cipher =
     Cipher.getInstance("AES/GCM/NoPadding").apply {
-      init(yon, SecretKeySpec(anahtar(sifre.toByteArray(Charsets.UTF_8), tuz, tur), "AES"), GCMParameterSpec(ETIKET, iv))
+      init(yon, SecretKeySpec(anahtar, "AES"), GCMParameterSpec(ETIKET, iv))
     }
 
   /** Hazır PBKDF2WithHmacSHA256 yalnız Android 8 ve sonrasında var; tek blokluk hesap burada, her sürümde aynı sonucu verir. */

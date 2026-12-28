@@ -101,10 +101,13 @@ export function RemindersSheet({ back }: { back?: Sheet }) {
           {time && <PickerField key="saat" mode="time" label="Saat" value={s.saat} onChange={(saat) => setSettings({ saat })} />}
         </>
       )}
-      <Card><RowButton first title="Akşamları nasılsın diye sor" sub="Ruh halini yazdığın gün sormaz." on={s.ruh} onPress={() => void flip('ruh')} id="hat-ruh" /></Card>
+      <Card>
+        <RowButton first title="Akşamları nasılsın diye sor" sub="Ruh halini yazdığın gün sormaz." on={s.ruh} onPress={() => void flip('ruh')} id="hat-ruh" />
+        {s.ruh && <RowButton title="Bildirimden cevapla" sub={`Bildirimde beş yüz çıkar, dokunduğun kaydedilir. Uygulama açılmaz.${s.gizli ? ' Yanlarında yazı olmaz.' : ''}`} on={s.hizli} onPress={() => setSettings({ hizli: !s.hizli })} id="hat-hizli" />}
+      </Card>
       {s.ruh && <PickerField key="ruh" mode="time" label="Sorma saati" value={s.ruhSaat} onChange={(ruhSaat) => setSettings({ ruhSaat })} />}
       <Card><RowButton first title="İlaç ve vitaminler" sub={meds ? `${meds} tane var, saatleri kendi içinde` : 'Ekleyip saatinde hatırlatma kurabilirsin'} onPress={() => openSheet({ kind: 'meds', back: { kind: 'reminders', back } })} id="hat-ilac" /></Card>
-      <Card><RowButton first title="Bildirimde konu yazmasın" sub={`Kilit ekranında yalnızca “${s.gizliMetin || HIDDEN_TEXT}” görünür.`} on={s.gizli} onPress={() => setSettings({ gizli: !s.gizli })} id="hat-gizli" /></Card>
+      <Card><RowButton first title="Bildirimde konu yazmasın" sub={`Kilit ekranında yalnızca “${s.gizliMetin || HIDDEN_TEXT}”${s.gizli && s.ruh && s.hizli ? ' ve yüzler' : ''} görünür.`} on={s.gizli} onPress={() => setSettings({ gizli: !s.gizli, hizli: s.gizli })} id="hat-gizli" /></Card>
       {s.gizli && <HiddenText />}
       <LinkButton title="Bildirim örneğini göster" onPress={() => void sample()} id="hat-ornek" style={{ alignSelf: 'center' }} />
     </Panel>

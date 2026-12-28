@@ -1,12 +1,14 @@
 import { useSyncExternalStore } from 'react';
 import * as A from './core/actions';
+import { decodeAuto, type Auto } from './core/auto';
 import { createCalc, type Calc } from './core/calc';
 import { today as todayOf } from './core/date';
 import { demoData } from './core/demo';
 import { emptyPlan } from './core/lists';
 import { afterRight, afterWrong, decodeLock, encodeLock, hasPin, noLock, shouldLock, type Lock } from './core/lock';
-import { BACKUP_DAY, eraseData, loadData, LOCK, saveData } from './core/save';
+import { AUTO, BACKUP_DAY, eraseData, loadData, LOCK, saveData } from './core/save';
 import type { Data, Day, ListName, Settings } from './core/types';
+import { dropFolder } from './platform/file';
 import { askBody, digest, newSalt, setCurtain } from './platform/guard';
 import { storage } from './platform/storage';
 
@@ -28,7 +30,7 @@ export type Sheet = { back?: Sheet } & (
   | { kind: 'pin'; step: 'new' | 'off' | 'change' }
   | {
       kind: 'phase' | 'dangers' | 'todos' | 'pregnancy' | 'pregnancyEnd' | 'meds' | 'trackers'
-        | 'reminders' | 'lock' | 'backup' | 'restore' | 'erase' | 'doctor' | 'widgets' | 'about' | 'first' | 'length';
+        | 'reminders' | 'lock' | 'backup' | 'auto' | 'restore' | 'erase' | 'doctor' | 'widgets' | 'about' | 'first' | 'length';
     }
 );
 
@@ -50,6 +52,8 @@ export type State = {
   locked: boolean;
   /** Son yedeğin alındığı gün. */
   backedUp: Day | null;
+  /** Otomatik yedek; kapalıysa null. */
+  auto: Auto | null;
 };
 
 const loaded = loadData(storage);
@@ -62,7 +66,7 @@ const backupDay = (raw: string | null) => (raw && Number.isInteger(+raw) ? +raw 
 let state: State = {
   data: real, calc: createCalc(real, now), demo: false, today: now, hour: new Date().getHours(),
   view: 'bugun', month: 0, tab: real.plan.geb ? 'geb' : 'dongu', sheet: null, toast: null,
-  lock, locked: hasPin(lock), backedUp: backupDay(storage.get(BACKUP_DAY)),
+  lock, locked: hasPin(lock), backedUp: backupDay(storage.get(BACKUP_DAY)), auto: decodeAuto(storage.get(AUTO)),
 };
 void setCurtain(lock.perde);
 
@@ -133,7 +137,7 @@ export function commit(next: Data | string, { say: text, undo, ...extra }: After
 }
 /** Şimdiki kayıttan yenisini yapar: `edit((d) => A.setAsk(d, …))`. */
 export const edit = (f: (d: Data, T: Day) => Data | string, after?: After) => commit(f(state.data, state.today), after);
-/** Widget'ın düğmeleri: örnek kayıtlara bakılırken bile yalnız gerçek kaydı değiştirir. */
+/** Widget'ın ve bildirimin düğmeleri: örnek kayıtlara bakılırken bile yalnız gerçek kaydı değiştirir. */
 export function editReal(f: (d: Data, T: Day) => Data) {
   if (!state.demo) return void edit(f);
   if (keep(f(real, state.today))) changed();
@@ -183,6 +187,16 @@ export function noteBackup() {
   }
   set({ backedUp: state.today });
 }
+export function setAuto(next: Auto | null): boolean {
+  try {
+    if (next) storage.set(AUTO, JSON.stringify(next));
+    else storage.remove(AUTO);
+  } catch {
+    return false;
+  }
+  set({ auto: next });
+  return true;
+}
 /** Okunan yedeği şimdiki kaydın yerine koyar. */
 export function restore(next: Data) {
   if (state.demo) endDemo();
@@ -199,10 +213,11 @@ export function eraseAll() {
     return say('Silinemedi, bir daha dene');
   }
   real = { plan: emptyPlan(), log: {} };
+  if (state.auto) dropFolder(state.auto.uri);
   void setCurtain(false);
   set({
     data: real, calc: createCalc(real, state.today), demo: false, view: 'bugun', month: 0, tab: 'dongu', sheet: null,
-    lock: noLock(), locked: false, backedUp: null, toast: toastOf('Her şey silindi'),
+    lock: noLock(), locked: false, backedUp: null, auto: null, toast: toastOf('Her şey silindi'),
   });
   changed();
 }

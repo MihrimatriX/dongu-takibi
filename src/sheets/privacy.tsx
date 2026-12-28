@@ -84,7 +84,8 @@ export function PinSheet({ step, back }: { step: 'new' | 'off' | 'change'; back?
 
 /* ---------- yedek ---------- */
 const fileName = () => `nar-yedek-${iso(getState().today)}.json`;
-function Secret({ value, onChange, label, id }: { value: string; onChange: (x: string) => void; label: string; id: string }) {
+/** Yedek şifresinin yazıldığı kutu. */
+export function Secret({ value, onChange, label, id }: { value: string; onChange: (x: string) => void; label: string; id: string }) {
   return (
     <Group title={label}>
       <Input value={value} onChangeText={onChange} secureTextEntry autoCapitalize="none" autoComplete="off" importantForAutofill="no" maxLength={64} accessibilityLabel={label} testID={id} />
@@ -129,7 +130,7 @@ export function BackupSheet({ back }: { back?: Sheet }) {
   };
   return (
     <Panel title="Yedek al" sub="Her şey yalnız bu telefonda durur. Uygulama internete bağlanmaz." back={back} dirty={!!one}>
-      <Txt>Uygulamayı silersen ya da telefon değiştirirsen kayıtların gider. Ara sıra yedek alıp dosyayı istediğin yerde sakla.</Txt>
+      <Txt>Uygulamayı silersen ya da telefon değiştirirsen kayıtların gider. Ara sıra yedek alıp dosyayı telefonun dışında da sakla. Google Drive yüklüyse açılan ekranda onu da seçebilirsin.</Txt>
       {canSeal && <Card><RowButton first title="Yedeği şifrele" sub="Dosyayı şifreyi bilmeyen açamaz." on={locked} onPress={() => { setLocked(!locked); setError(''); }} id="yedek-sifreli" /></Card>}
       {locked ? (
         <>
@@ -264,7 +265,7 @@ export function AboutSheet({ back }: { back?: Sheet }) {
   return (
     <Panel title="Verilerin ve kaynaklar" back={back} footer={<Button title="Tamam" onPress={() => openSheet(back ?? null)} id="tamam" />}>
       <Txt w={600}>Kayıtların bu telefondan çıkmaz.</Txt>
-      <Txt>Uygulamanın internet izni yok, hesap açmaz, reklam ya da ölçüm içermez. Android’in kendi bulut yedeği de kapalı. Kayıtların yalnız sen yedek alır ya da özet paylaşırsan telefondan çıkar.</Txt>
+      <Txt>Uygulamanın internet izni yok, hesap açmaz, reklam ya da ölçüm içermez. Android’in kendi bulut yedeği de kapalı. Kayıtların yalnız sen yedek alır, otomatik yedeği açar ya da özet paylaşırsan uygulamanın dışına çıkar.</Txt>
       <Txt w={600}>Tahminler tıbbi tavsiye değildir.</Txt>
       <Txt>Regl, evre ve doğurganlık tahminleri kendi geçmişinin ortalamasından hesaplanır. Korunma yöntemi olarak kullanılamaz ve teşhis koymaz.</Txt>
       <Txt w={600}>Hamilelik bilgilerinin kaynağı</Txt>

@@ -36,6 +36,7 @@
       <li>ilaç ve vitamin adları, saatleri, aldığın günler ve kendi takiplerin</li>
       <li>istersen adın, görünüm ve hatırlatma ayarların</li>
       <li>uygulama kilidini açtıysan şifrenin özeti; şifrenin kendisi saklanmaz</li>
+      <li>otomatik yedeği açtıysan klasörün adresi ve yedek şifresinden üretilen anahtar; şifrenin kendisi saklanmaz</li>
     </ul>
     <p>Android’in bulut yedeği bu uygulama için kapalıdır. Uygulama kilidi ekranı kilitler, telefondaki kaydı ayrıca şifrelemez; bu yüzden telefonunun ekran kilidini de açık tut.</p>
 
@@ -43,15 +44,16 @@
     <p>Yalnız sen istediğinde:</p>
     <ul>
       <li><strong>Yedek aldığında:</strong> dosya senin seçtiğin yere kaydedilir. Şifreli yedek AES-256 ile korunur. Şifresiz yedeği eline geçiren herkes okuyabilir. Bulut klasörü seçersen dosya o hizmetin kurallarına tabi olur.</li>
+      <li><strong>Otomatik yedeği açtığında:</strong> şifreli dosya senin seçtiğin klasöre yazılır, son 4 tanesi durur. Uygulama yalnız o klasöre erişir ve yalnız kendi yazdığı eski yedekleri siler. O klasörü başka bir uygulama buluta eşitliyorsa dosya oraya da gider.</li>
       <li><strong>Metin kopyaladığında:</strong> kopyalanan yazı telefonun panosuna geçer.</li>
       <li><strong>Doktor özetini paylaştığında ya da yazdırdığında:</strong> özet, seçtiğin uygulamaya ya da yazıcıya gider. Notların özete eklenmez.</li>
     </ul>
 
     <h2>Uygulamanın izinleri</h2>
     <ul>
-      <li><strong>Bildirim ve tam saatli alarm:</strong> açtığın hatırlatmalar için. Bildirimleri telefon kurar, bir sunucu göndermez. Konu, sen değiştirmedikçe bildirimde yazmaz.</li>
+      <li><strong>Bildirim ve tam saatli alarm:</strong> açtığın hatırlatmalar için. Bildirimleri telefon kurar, bir sunucu göndermez. Konu, sen değiştirmedikçe bildirimde yazmaz. Bildirimden cevaplamayı açarsan ruh halini seçtiğin yüzler görünür.</li>
       <li><strong>Parmak izi ya da yüz:</strong> kilidi açmak için. Denetimi Android yapar; uygulama parmak izini ya da yüzünü görmez, yalnız sonucu öğrenir.</li>
-      <li><strong>Açılışta çalışma, uyanık tutma ve arka plan işi:</strong> telefon yeniden açılınca hatırlatmaların sürmesi ve widget’ların yenilenmesi için.</li>
+      <li><strong>Açılışta çalışma, uyanık tutma ve arka plan işi:</strong> telefon yeniden açılınca hatırlatmaların sürmesi, widget’ların yenilenmesi ve bildirimde seçtiğin yüzün kaydedilmesi için.</li>
       <li><strong>Titreşim:</strong> dokunma hissi için.</li>
     </ul>
 

@@ -3,7 +3,9 @@ import { View } from 'react-native';
 import { fmtDay, fmtFull } from '../core/date';
 import { COLORS, LIMIT, MODES } from '../core/lists';
 import { hasPin } from '../core/lock';
+import { canSeal } from '../platform/cipher';
 import { hasWidgets } from '../platform/widget';
+import { autoText } from '../sheets/auto';
 import { lockNow, openSheet, setSettings, useStore } from '../store';
 import { Card, Icon, Options, RowButton, Tap, TIGHT, Txt } from '../ui/base';
 import { Group, Input } from '../ui/Field';
@@ -90,6 +92,7 @@ export function Settings() {
   const pin = useStore((s) => hasPin(s.lock));
   const today = useStore((s) => s.today);
   const backedUp = useStore((s) => s.backedUp);
+  const auto = useStore((s) => s.auto);
   const basis = useStore(({ calc: { cycle: { next } } }) => (!next || next.guess ? 'varsayim' : next.rough ? 'kaba' : 'kendi'));
   const s = plan.ayar;
   const g = plan.geb;
@@ -150,6 +153,7 @@ export function Settings() {
           <Part title="Kayıtların">
             <Card>
               <RowButton icon="defter" first title="Günlük" sub="Bütün kayıtların ve arama" onPress={() => openSheet({ kind: 'journal' })} id="ayar-gunluk" />
+              {canSeal && <RowButton icon="dongu" title="Otomatik yedek" sub={autoText(auto, today)} onPress={() => openSheet({ kind: 'auto' })} id="ayar-oto" />}
               <RowButton icon="indir" title="Yedek al" sub={backedUp === null ? 'Henüz yedek almadın' : `Son yedek: ${backedUp === today ? 'bugün' : fmtFull(backedUp)}`} onPress={() => openSheet({ kind: 'backup' })} id="ayar-yedek" />
               <RowButton icon="yukle" title="Yedekten geri yükle" sub="Dosyadan ya da kopyaladığın metinden" onPress={() => openSheet({ kind: 'restore' })} id="ayar-yukle" />
               <RowButton icon="belge" title="Doktor için özet" sub="PDF olarak kaydet ya da paylaş" onPress={() => openSheet({ kind: 'doctor' })} id="ayar-doktor" />

@@ -14,7 +14,8 @@ Regl, hamilelik ve duygu takibi. Her şeyi telefonda tutar, internetsiz çalış
 - **Hamilelik takvimi:** hafta hafta bilgi, kontroller, randevular, hazırlık listesi, uyarı işaretleri.
 - **Kişiselleştirme:** altı tek renk, tek dokunuşla değişen aydınlık ve karanlık tema, kendi belirti ve duygu listen, birden çok ilaç, sayılı ya da evet/hayır takipler, bildirim metni.
 - **Gizlilik:** 4 haneli şifre, parmak izi ya da yüz, son uygulamalarda ekranı gizleme.
-- **Yedek:** telefona dosya olarak, istersen şifreli. Doktor için özet, PDF olarak da çıkar.
+- **Hatırlatma:** regl, belirti, ilaç, randevu ve akşam sorusu. Akşam sorusu bildirimdeki beş yüzden birine dokunarak, uygulama açılmadan cevaplanır.
+- **Yedek:** seçilen klasöre kendiliğinden (her gün, haftada bir ya da ayda bir, şifreli, son 4 yedek) ya da elle dosya olarak. Doktor için özet, PDF olarak da çıkar.
 - **Widget:** halka, yedi gün, ay takvimi, günün hatırlatmaları, duygu. Konu başlangıçta gizlidir.
 
 ## Veri nerede durur
@@ -32,8 +33,9 @@ Tahminler kendi geçmişinin ortalamasıdır. Tıbbi tavsiye ya da korunma yönt
 | `src/screens`, `src/sheets`, `src/ui` | Ekranlar, açılan pencereler, ortak parçalar |
 | `src/widget` | Ana ekran widget'ları |
 | `src/platform` | Telefonla konuşan ince katman |
-| `modules/dosya` | Dosya kaydetme ve yedek şifreleme (Kotlin) |
-| `araclar` | Sürüm çıkaran ve simgeleri üreten betikler |
+| `modules/dosya` | Dosya ve klasöre kaydetme, yedek şifreleme (Kotlin) |
+| `modules/bildirim` | Bildirimdeki beş yüz ve dokunuşu (Kotlin) |
+| `araclar` | Sürüm çıkaran ve simgeleri üreten betikler, saat seçicinin renk eklentisi |
 | `docs` | Tanıtım sayfası ve gizlilik politikası (GitHub Pages) |
 
 ## Kendi bilgisayarında derleme (Windows)
@@ -60,7 +62,7 @@ Uygulama telefona kurulup açılır. Dosyanın kendisi `android\app\build\output
 
 - Klasör yolu kısa kalsın (`C:\dongu` gibi) ve `cmakeObjectPathMax` satırı atlanmasın. İkisi de Windows'un 260 karakter sınırı içindir; satır olmazsa derleme `ninja: error: mkdir(...)` ile durur.
 - `--variant release` gereklidir. `INTERNET` izni kapalı olduğu için geliştirme sürümü Metro'ya bağlanamaz. Kod geliştirirken `app.json` içindeki `blockedPermissions` listesinden `android.permission.INTERNET` satırını geçici olarak çıkar.
-- Widget, dosyaya kaydetme ve şifreli yedek kendi yerel kodunu kullanır, bu yüzden Expo Go içinde görünmez.
+- Widget, bildirimdeki yüzler, dosyaya kaydetme ve şifreli yedek kendi yerel kodunu kullanır, bu yüzden Expo Go içinde görünmez.
 
 Kod denetimleri: `npm run check` ve `npm test`.
 

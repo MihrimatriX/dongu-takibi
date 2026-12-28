@@ -82,6 +82,8 @@ export type Settings = {
   ran: boolean;
   ruh: boolean;
   ruhSaat: number;
+  /** Akşam sorusunun bildiriminde beş yüz çıkar. */
+  hizli: boolean;
   /** Bildirimde konu yazmasın; `gizliMetin` yerine görünecek yazı. */
   gizli: boolean;
   gizliMetin: string;

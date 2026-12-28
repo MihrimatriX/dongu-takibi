@@ -4,6 +4,7 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Animated, AppState, BackHandler, Keyboard, KeyboardAvoidingView, Linking, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { backupIfDue } from './auto';
 import { syncNow } from './background';
 import { clearShown } from './platform/notify';
 import { refreshWidget } from './platform/widget';
@@ -120,11 +121,16 @@ function Shell() {
       clearShown();
       refreshWidget();
       void syncNow();
+      /* Yedek çıkarken alınır, o gün yazılanlar da girer. Çıkarken alınamadıysa ertesi gün açılışta alınır. */
+      void backupIfDue(1);
     };
     wake();
     const sub = AppState.addEventListener('change', (s) => {
       if (s === 'active') wake();
-      else if (s === 'background') onLeave();
+      else if (s === 'background') {
+        onLeave();
+        void backupIfDue();
+      }
     });
     const timer = setInterval(tick, 60_000);
     return () => { sub.remove(); clearInterval(timer); };

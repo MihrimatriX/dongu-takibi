@@ -15,9 +15,10 @@ export type Store = {
 const PLAN = 'plan';
 const MONTH = /^m-\d{4}-\d\d$/;
 const DAMAGED = 'bozuk-';
-/** Kaydın kendisi olmayan küçük bilgiler: son yedeğin günü ve ekran kilidi. */
+/** Kaydın kendisi olmayan küçük bilgiler: son yedeğin günü, ekran kilidi ve otomatik yedek. */
 export const BACKUP_DAY = 'yedek';
 export const LOCK = 'kilit';
+export const AUTO = 'oto';
 
 /**
  * Plan tek anahtarda, günler ay ay durur; bir işaret yalnız o ayı yeniden yazar.
@@ -69,5 +70,5 @@ function write(store: Store, prev: Data | null, next: Data): void {
 }
 
 export function eraseData(store: Store): void {
-  for (const key of store.keys()) if (key === PLAN || key === BACKUP_DAY || MONTH.test(key) || key.startsWith(DAMAGED)) store.remove(key);
+  for (const key of store.keys()) if (key === PLAN || key === BACKUP_DAY || key === AUTO || MONTH.test(key) || key.startsWith(DAMAGED)) store.remove(key);
 }

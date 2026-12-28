@@ -4,7 +4,8 @@ import { HIDDEN_TEXT } from './lists';
 import { listing } from './text';
 import type { Day, Plan } from './types';
 
-export type Reminder = { at: Date; title: string; body: string };
+/** `ask`: bildirimde beş yüz çıkar, dokunulan bu güne yazılır. */
+export type Reminder = { at: Date; title: string; body: string; ask?: Day };
 /** Önümüzdeki kaç gün için hatırlatma kurulur. Uygulama ya da widget her açıldığında yenilenir. */
 const HORIZON = 30;
 /** Ön uyarı belirtiden kaç gün önce gelir. */
@@ -16,7 +17,7 @@ const MORNING = 8 * 60;
 export const hasReminders = ({ ayar: s, geb, ilac }: Plan) =>
   s.ruh || ilac.some((m) => m.hat) || (geb ? s.ran && geb.ran.length > 0 : s.regl || s.uyari);
 
-type Line = { n: Day; minute: number; title: string; body: string };
+type Line = { n: Day; minute: number; title: string; body: string; ask?: boolean };
 
 /**
  * Kurulacak bildirimler. Alınan ilaç ya da yazılan ruh hali için o gün artık hatırlatma kurulmaz.
@@ -41,7 +42,7 @@ export function planReminders(c: Calc, now = new Date(), limit = 60): Reminder[]
   }
   for (let n = c.T; n < c.T + HORIZON; n++) {
     for (const m of plan.ilac) if (m.hat && !log[n]?.t?.includes(m.id)) daily.push({ n, minute: m.saat, title: m.ad, body: 'Zamanı geldi.' });
-    if (s.ruh && !log[n]?.m) daily.push({ n, minute: s.ruhSaat, title: 'Bugün nasılsın?', body: 'Bir dokunuşla yazabilirsin.' });
+    if (s.ruh && !log[n]?.m) daily.push({ n, minute: s.ruhSaat, title: 'Bugün nasılsın?', body: 'Bir dokunuşla yazabilirsin.', ask: s.hizli });
   }
   const groups = new Map<number, Line[]>();
   for (const l of [...rare, ...daily]) {
@@ -53,8 +54,10 @@ export function planReminders(c: Calc, now = new Date(), limit = 60): Reminder[]
   }
   return [...groups].sort((a, b) => a[0] - b[0]).map(([at, l]) => ({ at: new Date(at), ...wording(l, s.gizli ? s.gizliMetin || HIDDEN_TEXT : '') }));
 }
-function wording(l: Line[], hidden: string): { title: string; body: string } {
-  if (hidden) return { title: hidden, body: 'Görmek için aç.' };
-  if (l.length === 1) return { title: l[0]!.title, body: l[0]!.body };
-  return { title: `${l.length} hatırlatman var`, body: l.map((x) => x.title).join(', ') };
+function wording(l: Line[], hidden: string): Omit<Reminder, 'at'> {
+  const mood = l.find((x) => x.ask);
+  const ask = mood && { ask: mood.n };
+  if (hidden) return { title: hidden, body: mood ? '' : 'Görmek için aç.', ...ask };
+  if (l.length === 1) return { title: l[0]!.title, body: l[0]!.body, ...ask };
+  return { title: `${l.length} hatırlatman var`, body: l.map((x) => x.title).join(', '), ...ask };
 }

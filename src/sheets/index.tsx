@@ -1,5 +1,6 @@
 import { useStore } from '../store';
 import { gallery } from '../platform/widget';
+import { AutoSheet } from './auto';
 import { DaySheet, FirstSheet, LengthSheet, MoodSheet } from './day';
 import { ArticleSheet } from './guide';
 import { JournalSheet } from './journal';
@@ -37,6 +38,7 @@ export function Sheets() {
     case 'reminders': return <RemindersSheet key="hatirlat" back={back} />;
     case 'lock': return <LockSheet key="kilit" back={back} />;
     case 'pin': return <PinSheet key={sheet.step} step={sheet.step} back={back} />;
+    case 'auto': return <AutoSheet key="oto" back={back} />;
     case 'backup': return <BackupSheet key="yedek" back={back} />;
     case 'restore': return <RestoreSheet key="yukle" back={back} />;
     case 'erase': return <EraseSheet key="sil" back={back} />;
