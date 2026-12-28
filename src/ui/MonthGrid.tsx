@@ -15,12 +15,12 @@ export function MonthHead({ month, onPrev, onNext, end }: { month: Month; onPrev
     </View>
   );
 }
-/** Pazartesiyle başlayan ay ızgarası; her günü `cell` çizer. */
+/** Pazartesiyle başlayan ay ızgarası; her günü `cell` çizer ve sütunun tamamını kaplar. Kenara taşması dar telefonda da günlere rahat dokunulsun diyedir. */
 export function MonthGrid({ month, cell }: { month: Month; cell: (n: Day, d: number) => ReactNode }) {
   const slots = month.lead + month.days;
   const rows = Math.ceil(slots / 7);
   return (
-    <View style={{ gap: 5 }}>
+    <View style={{ gap: 5, marginHorizontal: -6 }}>
       <View style={{ flexDirection: 'row' }} {...hidden}>
         {SHORT_DAYS.map((x) => <Txt key={x} size={14} mut center style={{ flex: 1 }} maxFontSizeMultiplier={TIGHT}>{x}</Txt>)}
       </View>
@@ -28,7 +28,7 @@ export function MonthGrid({ month, cell }: { month: Month; cell: (n: Day, d: num
         <View key={r} style={{ flexDirection: 'row' }}>
           {Array.from({ length: 7 }, (_, c) => {
             const d = r * 7 + c - month.lead;
-            return <View key={c} style={{ flex: 1, paddingHorizontal: 2 }}>{d >= 0 && d < month.days ? cell(month.first + d, d + 1) : null}</View>;
+            return <View key={c} style={{ flex: 1 }}>{d >= 0 && d < month.days ? cell(month.first + d, d + 1) : null}</View>;
           })}
         </View>
       ))}

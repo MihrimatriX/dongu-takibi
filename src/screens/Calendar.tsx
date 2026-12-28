@@ -65,18 +65,23 @@ function Cell({ n, d, marking }: { n: Day; d: number; marking: boolean }) {
     touch.tap();
     edit((x) => A.toggleBleed(x, n));
   };
+  /* Dokunma alanı görünen kareden geniştir, sütunun tamamını kaplar. */
   return (
-    <View style={{ borderRadius: 15, borderWidth: 2, borderColor: v.today ? t.ink : 'transparent', padding: 1.5 }}>
-      <Tap
-        id={`gun-${n}`} onPress={press} label={v.text} state={{ disabled: marking && n > T, ...(marking ? { checked: v.mark === 'dolu' } : {}) }} role={marking ? 'checkbox' : 'button'}
-        style={[{ minHeight: 44, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', opacity: marking && n > T ? 0.45 : 1 }, paint(t, v.mark), v.peak && { borderColor: t.acc, borderStyle: 'solid' }, v.visit && { borderColor: t.acc, borderWidth: 2.5, borderStyle: 'solid' }]}
-      >
-        <Txt size={16} line={20} w={v.today || v.mark === 'dolu' ? 700 : 400} c={ink} maxFontSizeMultiplier={TIGHT}>{d}</Txt>
-        {v.bar && <View style={{ position: 'absolute', top: 3, width: 18, height: 3, borderRadius: 2, backgroundColor: t.acc }} />}
-        {v.week ? <Txt size={11} line={13} w={600} c={v.mark === 'dolu' ? t.on : t.acc} style={{ position: 'absolute', bottom: 1 }} maxFontSizeMultiplier={1}>{v.week}. h</Txt>
-          : v.written && <View style={{ position: 'absolute', bottom: 4, width: 5, height: 5, borderRadius: 3, backgroundColor: v.mark === 'dolu' ? t.on : t.acc }} />}
-      </Tap>
-    </View>
+    <Tap
+      id={`gun-${n}`} onPress={press} label={v.text} state={{ disabled: marking && n > T, ...(marking ? { checked: v.mark === 'dolu' } : {}) }} role={marking ? 'checkbox' : 'button'}
+      style={{ paddingHorizontal: 2 }}
+    >
+      <View style={{ borderRadius: 15, borderWidth: 2, borderColor: v.today ? t.ink : 'transparent', padding: 1.5 }}>
+        <View
+          style={[{ minHeight: 44, justifyContent: 'center', borderRadius: 11, borderWidth: 1.5, alignItems: 'center', opacity: marking && n > T ? 0.45 : 1 }, paint(t, v.mark), v.peak && { borderColor: t.acc, borderStyle: 'solid' }, v.visit && { borderColor: t.acc, borderWidth: 2.5, borderStyle: 'solid' }]}
+        >
+          <Txt size={16} line={20} w={v.today || v.mark === 'dolu' ? 700 : 400} c={ink} maxFontSizeMultiplier={TIGHT}>{d}</Txt>
+          {v.bar && <View style={{ position: 'absolute', top: 3, width: 18, height: 3, borderRadius: 2, backgroundColor: t.acc }} />}
+          {v.week ? <Txt size={11} line={13} w={600} c={v.mark === 'dolu' ? t.on : t.acc} style={{ position: 'absolute', bottom: 1 }} maxFontSizeMultiplier={1}>{v.week}. h</Txt>
+            : v.written && <View style={{ position: 'absolute', bottom: 4, width: 5, height: 5, borderRadius: 3, backgroundColor: v.mark === 'dolu' ? t.on : t.acc }} />}
+        </View>
+      </View>
+    </Tap>
   );
 }
 
