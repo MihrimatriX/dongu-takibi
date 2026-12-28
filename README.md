@@ -2,7 +2,7 @@
 
 Regl, hamilelik ve duygu durumunu telefonda tutan, internetsiz çalışan uygulama. React Native (Expo 58, TypeScript) ile yazıldı.
 
-[Tanıtım sayfası](https://mihrimatrix.github.io/dongu-takibi/) · [Son sürüm](https://github.com/MihrimatriX/dongu-takibi/releases/latest) · [Gizlilik politikası](https://mihrimatrix.github.io/dongu-takibi/gizlilik.html)
+![Döngü takibi: döngün yalnız telefonunda kalsın](docs/resim/paylas.png)
 
 ## Ne yapar
 
@@ -85,7 +85,11 @@ gh secret set ANDROID_KEYSTORE_PASSWORD
 
 Bilgisayarda derlenen uygulama başka bir anahtarla imzalıdır. Releases'teki dosya onun üstüne kurulmaz; önce uygulamadan yedek al, uygulamayı kaldır, yenisini kur, yedeği geri yükle.
 
+## Tanıtım sayfası
+
+`docs` klasöründe hazır, bilgisayarda `docs/index.html` açılarak görülür. GitHub, ücretsiz planda yalnız herkese açık depoların sayfasını yayınlar. Depo herkese açılınca (ya da GitHub Pro ile) **Settings > Pages > Deploy from a branch** altında `main` ve `/docs` seçilir; adresi `https://mihrimatrix.github.io/dongu-takibi/` olur.
+
 ## Google Play
 
 1. Kendi imza anahtarını oluştur (`eas.json` hazır).
-2. Play'in sağlık uygulaması beyanını doldur. Gizlilik politikası adresi: `https://mihrimatrix.github.io/dongu-takibi/gizlilik.html`
+2. Play'in sağlık uygulaması beyanını doldur. Gizlilik politikası, tanıtım sayfası yayınlanınca `https://mihrimatrix.github.io/dongu-takibi/gizlilik.html` adresinde olur.
