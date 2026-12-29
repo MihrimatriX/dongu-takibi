@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nar: regl, hamilelik ve duygu takibi</title>
 <meta name="description" content="Regl, hamilelik ve duygu durumunu yalnız telefonunda tutan Android uygulaması. Hesap yok, reklam yok, internet izni yok.">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#181416" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7e6eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#35222a" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://mihrimatrix.github.io/dongu-takibi/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
@@ -20,179 +20,96 @@
 <link rel="stylesheet" href="stil.css">
 </head>
 <body>
-<header class="kap ust">
-  <a class="ad" href="./"><img src="resim/simge.png" alt="" width="36" height="36">Nar</a>
-  <nav aria-label="Sayfa">
-    <a href="#ozellikler">Özellikler</a>
-    <a href="gizlilik.html">Gizlilik</a>
-    <a href="https://github.com/MihrimatriX/dongu-takibi">GitHub</a>
-  </nav>
-</header>
+<div class="tepe">
+  <header class="kap ust">
+    <a class="ad" href="./"><img src="resim/simge.png" alt="" width="36" height="36">Nar</a>
+    <nav aria-label="Sayfa">
+      <a href="gizlilik.html">Gizlilik</a>
+      <a href="https://github.com/MihrimatriX/dongu-takibi">GitHub</a>
+    </nav>
+  </header>
 
-<main>
-  <div class="kap giris">
+  <main class="kap giris">
     <div class="soz">
       <h1>Döngün yalnız telefonunda kalsın.</h1>
-      <p>Nar; regl, hamilelik ve duygu takibi. Hesap açmadan, reklam görmeden, internet olmadan.</p>
-      <div class="dugmeler">
-        <a class="dugme ana" href="https://github.com/MihrimatriX/dongu-takibi/releases/latest">Android için indir</a>
-        <a class="dugme" href="https://github.com/MihrimatriX/dongu-takibi">Kaynak koduna bak</a>
-      </div>
-      <p class="mut" style="font-size:1rem">Android 7.0 ve sonrası, ücretsiz</p>
+      <p>Regl, hamilelik ve duygu takibi. Hesap yok, reklam yok, internet izni yok.</p>
+      <p><a class="dugme" href="https://github.com/MihrimatriX/dongu-takibi/releases/latest">Android için indir</a></p>
     </div>
     <figure class="halka">
       <div class="cizim">
-        <svg viewBox="0 0 300 300" role="img" aria-label="Döngünün 20. günü, 11 gün kaldı">
-            <circle class="regl" cx="150.0" cy="24.0" r="8.4" style="--i:0"/>
-            <circle class="regl" cx="174.6" cy="26.4" r="8.4" style="--i:1"/>
-            <circle class="regl" cx="198.2" cy="33.6" r="8.4" style="--i:2"/>
-            <circle class="regl" cx="220.0" cy="45.2" r="8.4" style="--i:3"/>
-            <circle class="regl" cx="239.1" cy="60.9" r="8.4" style="--i:4"/>
-            <circle class="gecen" cx="254.8" cy="80.0" r="5.6" style="--i:5"/>
-            <circle class="gecen" cx="266.4" cy="101.8" r="5.6" style="--i:6"/>
-            <circle class="gecen" cx="273.6" cy="125.4" r="5.6" style="--i:7"/>
-            <circle class="gecen" cx="276.0" cy="150.0" r="5.6" style="--i:8"/>
-            <circle class="gecen" cx="273.6" cy="174.6" r="5.6" style="--i:9"/>
-            <circle class="gecen" cx="266.4" cy="198.2" r="5.6" style="--i:10"/>
-            <circle class="gecen" cx="254.8" cy="220.0" r="5.6" style="--i:11"/>
-            <circle class="gecen" cx="239.1" cy="239.1" r="5.6" style="--i:12"/>
-            <circle class="gecen" cx="220.0" cy="254.8" r="5.6" style="--i:13"/>
-            <circle class="gecen" cx="198.2" cy="266.4" r="5.6" style="--i:14"/>
-            <circle class="gecen" cx="174.6" cy="273.6" r="5.6" style="--i:15"/>
-            <circle class="gecen" cx="150.0" cy="276.0" r="5.6" style="--i:16"/>
-            <circle class="gecen" cx="125.4" cy="273.6" r="5.6" style="--i:17"/>
-            <circle class="gecen" cx="101.8" cy="266.4" r="5.6" style="--i:18"/>
-            <circle class="bugun" cx="80.0" cy="254.8" r="10.2" style="--i:19"/>
-            <circle class="gecen" cx="80.0" cy="254.8" r="5.6" style="--i:19"/>
-            <circle class="gelecek" cx="60.9" cy="239.1" r="5.6" style="--i:20"/>
-            <circle class="gelecek" cx="45.2" cy="220.0" r="5.6" style="--i:21"/>
-            <circle class="gelecek" cx="33.6" cy="198.2" r="5.6" style="--i:22"/>
-            <circle class="gelecek" cx="26.4" cy="174.6" r="5.6" style="--i:23"/>
-            <circle class="gelecek" cx="24.0" cy="150.0" r="5.6" style="--i:24"/>
-            <circle class="gelecek" cx="26.4" cy="125.4" r="5.6" style="--i:25"/>
-            <circle class="gelecek" cx="33.6" cy="101.8" r="5.6" style="--i:26"/>
-            <circle class="gelecek" cx="45.2" cy="80.0" r="5.6" style="--i:27"/>
-            <circle class="beklenen" cx="60.9" cy="60.9" r="7.8" style="--i:28"/>
-            <circle class="beklenen" cx="80.0" cy="45.2" r="7.8" style="--i:29"/>
-            <circle class="beklenen" cx="101.8" cy="33.6" r="7.8" style="--i:30"/>
-            <circle class="beklenen" cx="125.4" cy="26.4" r="7.8" style="--i:31"/>
+        <svg viewBox="0 0 300 300" aria-hidden="true">
+          <g class="regl"><circle class="cevre" cx="150.0" cy="24.0" r="10.6"/><circle class="nokta" cx="150.0" cy="24.0" r="8.5"/></g>
+          <g class="regl"><circle class="cevre" cx="177.1" cy="26.9" r="10.6"/><circle class="nokta" cx="177.1" cy="26.9" r="8.5"/></g>
+          <g class="regl"><circle class="cevre" cx="202.9" cy="35.6" r="10.6"/><circle class="nokta" cx="202.9" cy="35.6" r="8.5"/></g>
+          <g class="regl"><circle class="cevre" cx="226.3" cy="49.7" r="10.6"/><circle class="nokta" cx="226.3" cy="49.7" r="8.5"/></g>
+          <g class="regl"><circle class="cevre" cx="246.0" cy="68.4" r="10.6"/><circle class="nokta" cx="246.0" cy="68.4" r="8.5"/></g>
+          <g class="gecen"><circle class="cevre" cx="261.3" cy="91.0" r="10.6"/><circle class="nokta" cx="261.3" cy="91.0" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="271.4" cy="116.3" r="10.6"/><circle class="nokta" cx="271.4" cy="116.3" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="275.8" cy="143.2" r="10.6"/><circle class="nokta" cx="275.8" cy="143.2" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="274.3" cy="170.4" r="10.6"/><circle class="nokta" cx="274.3" cy="170.4" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="267.1" cy="196.6" r="10.6"/><circle class="nokta" cx="267.1" cy="196.6" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="254.3" cy="220.7" r="10.6"/><circle class="nokta" cx="254.3" cy="220.7" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="236.7" cy="241.5" r="10.6"/><circle class="nokta" cx="236.7" cy="241.5" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="215.0" cy="258.0" r="10.6"/><circle class="nokta" cx="215.0" cy="258.0" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="190.2" cy="269.4" r="10.6"/><circle class="nokta" cx="190.2" cy="269.4" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="163.6" cy="275.3" r="10.6"/><circle class="nokta" cx="163.6" cy="275.3" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="136.4" cy="275.3" r="10.6"/><circle class="nokta" cx="136.4" cy="275.3" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="109.8" cy="269.4" r="10.6"/><circle class="nokta" cx="109.8" cy="269.4" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="85.0" cy="258.0" r="10.6"/><circle class="nokta" cx="85.0" cy="258.0" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="63.3" cy="241.5" r="10.6"/><circle class="nokta" cx="63.3" cy="241.5" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="45.7" cy="220.7" r="10.6"/><circle class="nokta" cx="45.7" cy="220.7" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="32.9" cy="196.6" r="10.6"/><circle class="nokta" cx="32.9" cy="196.6" r="5.6"/></g>
+          <g class="gecen"><circle class="cevre" cx="25.7" cy="170.4" r="10.6"/><circle class="nokta" cx="25.7" cy="170.4" r="5.6"/></g>
+          <g class="gecen bugun"><circle class="cevre" cx="24.2" cy="143.2" r="10.6"/><circle class="nokta" cx="24.2" cy="143.2" r="5.6"/></g>
+          <g class="gelecek"><circle class="cevre" cx="28.6" cy="116.3" r="10.6"/><circle class="nokta" cx="28.6" cy="116.3" r="5.6"/></g>
+          <g class="gelecek"><circle class="cevre" cx="38.7" cy="91.0" r="10.6"/><circle class="nokta" cx="38.7" cy="91.0" r="5.6"/></g>
+          <g class="gelecek"><circle class="cevre" cx="54.0" cy="68.4" r="10.6"/><circle class="nokta" cx="54.0" cy="68.4" r="5.6"/></g>
+          <g class="gelecek"><circle class="cevre" cx="73.7" cy="49.7" r="10.6"/><circle class="nokta" cx="73.7" cy="49.7" r="5.6"/></g>
+          <g class="beklenen"><circle class="cevre" cx="97.1" cy="35.6" r="10.6"/><circle class="nokta" cx="97.1" cy="35.6" r="7.9"/></g>
+          <g class="beklenen"><circle class="cevre" cx="122.9" cy="26.9" r="10.6"/><circle class="nokta" cx="122.9" cy="26.9" r="7.9"/></g>
         </svg>
-        <div class="orta" aria-hidden="true"><b>11</b><span>gün kaldı</span><small>döngünün 20. günü</small></div>
+        <div class="orta" aria-hidden="true"><b id="buyuk">6</b><span id="birim">gün kaldı</span><small id="kacinci">döngünün 23. günü</small></div>
       </div>
-      <figcaption>Beklenen aralık: 5–9 Ocak<span>Her nokta bir gün. Dolu olanlar regl, kesik çizgililer tahmin.</span></figcaption>
+      <input id="gun" type="range" min="1" max="29" value="23" aria-label="Örnek döngünün günü" aria-valuetext="Döngünün 23. günü, 6 gün kaldı">
+      <figcaption><strong id="evre">Luteal evre</strong><span id="anlat">Progesteron yükseliyor, regl yaklaşırken iki hormon da düşüyor.</span></figcaption>
     </figure>
+  </main>
+</div>
+
+<section class="kap widgetlar" aria-labelledby="w">
+  <h2 id="w">Ana ekranda konusu yazmaz.</h2>
+  <div class="dizi">
+    <div><img src="resim/widget-halka.webp" width="468" height="468" loading="lazy" alt="Halka: 6 gün"></div>
+    <div><img src="resim/widget-hafta.webp" width="900" height="312" loading="lazy" alt="Önümüzdeki yedi gün"></div>
+    <div><img src="resim/widget-ay.webp" width="900" height="780" loading="lazy" alt="Ay takvimi"></div>
+    <div><img src="resim/widget-duygu.webp" width="900" height="312" loading="lazy" alt="Bugün nasılsın? Beş yüz"></div>
+    <div><img src="resim/widget-ilac.webp" width="780" height="480" loading="lazy" alt="Günün hatırlatmaları"></div>
   </div>
+</section>
 
-  <section class="izinler">
-    <div class="kap">
-      <div class="bas">
-        <h2>İnternet izni istemiyor</h2>
-        <p>Android, izni olmayan bir uygulamanın internete bağlanmasına izin vermez. Kayıtların bir sunucuya gitmez, çünkü gidebileceği bir yol yok.</p>
-      </div>
-      <div class="iki">
-        <div class="kutu">
-          <h3>Kullandığı izinler</h3>
-          <dl>
-            <div><dt>Bildirim ve tam saatli alarm</dt><dd>Hatırlatmalar için. Sen açmadıkça sorulmaz.</dd></div>
-            <div><dt>Parmak izi ya da yüz</dt><dd>Kilidi açmak için. Denetimi telefon yapar, uygulama yalnız sonucu görür.</dd></div>
-            <div><dt>Titreşim ve arka planda çalışma</dt><dd>Dokunma hissi, widget’lar ve telefon yeniden açılınca hatırlatmaların sürmesi için.</dd></div>
-          </dl>
-        </div>
-        <div class="kutu">
-          <h3>İstemediği izinler</h3>
-          <dl>
-            <div><dt>İnternet</dt><dd>Reklam, ölçüm ve hesap da bu yüzden yok.</dd></div>
-            <div><dt>Konum, rehber, kamera, fotoğraflar</dt><dd>Hiçbirine gerek yok.</dd></div>
-            <div><dt>Bulut yedeği</dt><dd>Android’in kendiliğinden yedeklemesi de kapalı. Yedek yalnız senin seçtiğin yere yazılır.</dd></div>
-          </dl>
-        </div>
-      </div>
-    </div>
-  </section>
+<section class="kap ekranlar" aria-label="Uygulamadan üç ekran">
+  <figure>
+    <img src="resim/gun.webp" width="600" height="1211" loading="lazy" alt="Bir günün kaydı: kanama, ruh hali, ağrı, enerji">
+    <figcaption>Dokununca kaydedilir, bir daha dokununca geri alınır.</figcaption>
+  </figure>
+  <figure>
+    <img src="resim/analiz.webp" width="600" height="1211" loading="lazy" alt="Döngü karnesi: döngü uzunluğu 28 gün, regl süresi 5 gün">
+    <figcaption>Döngülerini olağan aralıklarla karşılaştırır. Teşhis koymaz.</figcaption>
+  </figure>
+  <figure>
+    <img src="resim/duygu.webp" width="600" height="1211" loading="lazy" alt="Duygu takvimi: ayın her günü bir yüzle gösteriliyor">
+    <figcaption>Ayın nasıl geçtiği tek bakışta.</figcaption>
+  </figure>
+</section>
 
-  <section id="ozellikler">
-    <div class="kap">
-      <div class="bas">
-        <h2>Bir dokunuşla yaz, zamanla kendini tanı</h2>
-        <p>Dokunduğun an kaydedilir, ikinci dokunuş geri alır. Tahminler başkalarının değil, senin geçmişinin ortalamasıdır.</p>
-      </div>
-      <div class="ekranlar" tabindex="0" role="group" aria-label="Ekran görüntüleri">
-        <figure>
-          <img src="resim/bugun.webp" width="600" height="1211" loading="lazy" alt="Bugün ekranı: hafta şeridi, 6 gün kaldı yazan halka, luteal evre">
-          <figcaption><h3>Bugün</h3><p>Kaç gün kaldı, hangi evredesin, tahminin payı ne. İlk günden çalışır, kayıt ekledikçe netleşir. Aydınlık ya da karanlık, tek dokunuşla.</p></figcaption>
-        </figure>
-        <figure>
-          <img src="resim/gun.webp" width="600" height="1211" loading="lazy" alt="Bir günün kaydı: kanama, ruh hali, ağrı, enerji, akıntı ve belirtiler">
-          <figcaption><h3>Günün kaydı</h3><p>Kanama, ağrı, ruh hali, akıntı, 19 belirti, uyku, su, kilo, ısı ve not. Listelere kendi seçeneklerini eklersin.</p></figcaption>
-        </figure>
-        <figure>
-          <img src="resim/analiz.webp" width="600" height="1211" loading="lazy" alt="Döngü karnesi: döngü uzunluğu 28 gün, regl süresi 5 gün, olağan aralıkta">
-          <figcaption><h3>Döngü karnesi</h3><p>Yazdıklarını olağan aralıklarla karşılaştırır, danışmaya değer olanı söyler. Teşhis koymaz.</p></figcaption>
-        </figure>
-        <figure>
-          <img src="resim/beden.webp" width="600" height="1211" loading="lazy" alt="Belirtilerin hangi evrede sıklaştığını gösteren tablo ve uyku grafiği">
-          <figcaption><h3>Belirtiler ve ölçüler</h3><p>Hangi belirti hangi evrede geliyor, uykun ve ısın ay içinde nasıl değişiyor.</p></figcaption>
-        </figure>
-        <figure>
-          <img src="resim/rehber.webp" width="600" height="1211" loading="lazy" alt="Rehber ekranı: arama kutusu ve döngüyle ilgili yazılar">
-          <figcaption><h3>Rehber</h3><p>19 kısa yazı: ağrı, gecikme, PMS, akıntı, ne zaman danışmalı. Kaynakları altında, internetsiz okunur.</p></figcaption>
-        </figure>
-        <figure>
-          <img src="resim/duygu.webp" width="600" height="1211" loading="lazy" alt="Duygu takvimi: ayın her günü bir yüzle gösteriliyor">
-          <figcaption><h3>Duygu takvimi</h3><p>Ayın ve yılın tek bakışta. Neyin iyi, neyin kötü geldiğini de gösterir.</p></figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="widgetlar">
-    <div class="kap">
-      <div class="bas">
-        <h2>Ana ekranda, ama konusu gizli</h2>
-        <p>Beş widget var. Başlangıçta regl, hamilelik ya da ilaç adı yazmazlar; ekranına bakan biri yalnız sayıları ve günleri görür.</p>
-      </div>
-      <div class="dizi">
-        <div><img src="resim/widget-ay.webp" width="900" height="780" loading="lazy" alt="Ay takvimi widget’ı"></div>
-        <div>
-          <img src="resim/widget-hafta.webp" width="900" height="312" loading="lazy" alt="Önümüzdeki yedi gün widget’ı">
-          <img src="resim/widget-duygu.webp" width="900" height="312" loading="lazy" alt="Bugün nasılsın widget’ı, beş yüz">
-        </div>
-        <div>
-          <img src="resim/widget-halka.webp" width="468" height="468" loading="lazy" alt="Halka widget’ı, ortasında 6 gün yazıyor">
-          <img src="resim/widget-ilac.webp" width="780" height="480" loading="lazy" alt="Günün hatırlatmaları widget’ı">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="kap">
-      <h2>Bunlar da içinde</h2>
-      <div class="liste">
-        <div><h3>Hamilelik takvimi</h3><p>Hafta hafta bilgi, önerilen kontroller, randevular, hazırlık listesi ve hemen aranacak durumlar.</p></div>
-        <div><h3>İlaç ve vitamin hatırlatması</h3><p>Aldığını işaretlediğin gün haber gelmez. Bildirimde konu yazmaz, yazıyı sen seçersin.</p></div>
-        <div><h3>Bildirimden cevapla</h3><p>Akşam “Bugün nasılsın?” diye sorar. Bildirimdeki beş yüzden birine dokunursun, uygulama açılmadan kaydedilir.</p></div>
-        <div><h3>Günlük ve arama</h3><p>Bütün kayıtların tek listede. “Kramp” yaz, hangi günlerde olduğunu gör.</p></div>
-        <div><h3>Kendi takiplerin</h3><p>Kahve, yürüyüş ya da aklına gelen başka bir şey. Sayı olarak ya da oldu, olmadı diye.</p></div>
-        <div><h3>İki döngü yan yana</h3><p>Bu döngünün ağrısı, uykusu ve ruh hali, geçen döngünün aynı günleriyle.</p></div>
-        <div><h3>Şifre ve ekran gizleme</h3><p>Dört haneli şifre, parmak izi ya da yüz. Son uygulamalar ekranında içeriği de gizleyebilirsin.</p></div>
-        <div><h3>Doktor için özet</h3><p>Yalnız sayılar ve tarihler. PDF olarak kaydedilir ya da yazdırılır, notların eklenmez.</p></div>
-        <div><h3>Şifreli, otomatik yedek</h3><p>Her gün, haftada bir ya da ayda bir, seçtiğin klasöre kendiliğinden yazılır. Şifreyi bilmeyen açamaz (AES-256).</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="izinler">
-    <div class="kap">
-      <h2>Kurulum</h2>
-      <ol class="adimlar">
-        <li><h3>APK dosyasını indir</h3><p><a href="https://github.com/MihrimatriX/dongu-takibi/releases/latest">Son sürümün sayfasında</a>, “Assets” altında.</p></li>
-        <li><h3>Dosyayı aç</h3><p>Telefon, tarayıcından uygulama kurmaya izin isteyebilir. Kurduktan sonra bu izni geri kapatabilirsin.</p></li>
-        <li><h3>Son reglini yaz</h3><p>Ya da önce örnek kayıtlarla gez, hiçbir şey kaydedilmez.</p></li>
-      </ol>
-    </div>
-  </section>
-</main>
+<section class="kap bilgi" aria-label="Bilmen gerekenler">
+  <dl>
+    <div><dt>Hamilelik</dt><dd>Aynı uygulamada açılan ayrı bir takvim: haftalar, kontroller, randevular.</dd></div>
+    <div><dt>Kilit</dt><dd>Dört haneli şifre, parmak izi ya da yüz.</dd></div>
+    <div><dt>Yedek</dt><dd>Senin seçtiğin klasöre, istersen şifreli. Başka yere yazılmaz.</dd></div>
+    <div><dt>Kurulum</dt><dd>APK dosyasını <a href="https://github.com/MihrimatriX/dongu-takibi/releases/latest">son sürümden</a> indirip aç. Android 7.0 ve sonrası. 1.2.0 ya da daha eskisi kuruluysa önce yedek al, eskisini kaldır.</dd></div>
+  </dl>
+</section>
 
 <footer>
   <div class="kap">
@@ -200,5 +117,51 @@
     <nav aria-label="Alt bağlantılar"><a href="gizlilik.html">Gizlilik politikası</a><a href="https://github.com/MihrimatriX/dongu-takibi/issues">Sorun bildir</a></nav>
   </div>
 </footer>
+
+<script>
+/* 28 günlük örnek döngü. Kurallar uygulamanınkiyle aynı: src/core/ring.ts, summaryOf ve phasesOf (src/core/cycle.ts). */
+const REGL = 5, SONRAKI = 28, PAY = 1;
+const EVRE = [
+  [5, 'Regl evresi', 'Rahim iç zarı dökülüyor. Östrojen ve progesteron düşük düzeyde.'],
+  [13, 'Foliküler evre', 'Östrojen yükseliyor, yumurtalık yeni bir yumurta hazırlıyor.'],
+  [16, 'Yumurtlama evresi', 'Yumurta bu günlerde salınıyor olabilir. Kesin gün takvimden bilinemez.'],
+  [99, 'Luteal evre', 'Progesteron yükseliyor, regl yaklaşırken iki hormon da düşüyor.'],
+];
+const al = (x) => document.getElementById(x);
+const gunler = [...document.querySelectorAll('.cizim g')];
+const secici = al('gun');
+function goster(gun) {
+  gunler.forEach((g, i) => {
+    const tur = i < REGL && i < gun ? 'regl' : i >= SONRAKI - PAY ? 'beklenen' : i < gun ? 'gecen' : 'gelecek';
+    g.setAttribute('class', tur + (i === gun - 1 ? ' bugun' : ''));
+    g.lastElementChild.setAttribute('r', tur === 'regl' ? 8.5 : tur === 'beklenen' ? 7.9 : 5.6);
+  });
+  const kalan = SONRAKI + 1 - gun;
+  const [buyuk, birim] = gun <= REGL ? [gun + '.', 'regl günü'] : kalan <= PAY ? ['Bugünlerde', 'başlayabilir'] : [kalan, 'gün kaldı'];
+  const kacinci = gun <= REGL ? '' : 'döngünün ' + gun + '. günü';
+  al('buyuk').textContent = buyuk;
+  al('buyuk').classList.toggle('uzun', kalan <= PAY);
+  al('birim').textContent = birim;
+  al('kacinci').textContent = kacinci;
+  const evre = EVRE.find((e) => gun <= e[0]);
+  al('evre').textContent = evre[1];
+  al('anlat').textContent = evre[2];
+  secici.value = gun;
+  secici.setAttribute('aria-valuetext', 'Döngünün ' + gun + '. günü, ' + buyuk + ' ' + birim);
+}
+secici.addEventListener('input', () => goster(+secici.value));
+
+/* Halkanın üstünde gezdirmek de aynı işi görür. */
+const cizim = document.querySelector('.cizim');
+const bul = (e) => {
+  const k = cizim.getBoundingClientRect();
+  const x = e.clientX - k.left - k.width / 2, y = e.clientY - k.top - k.height / 2;
+  if (Math.hypot(x, y) < k.width * 0.3) return;
+  const aci = (Math.atan2(y, x) + Math.PI * 2.5) % (Math.PI * 2);
+  goster(Math.round(aci / (Math.PI * 2) * gunler.length) % gunler.length + 1);
+};
+cizim.addEventListener('pointerdown', bul);
+cizim.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') bul(e); });
+</script>
 </body>
 </html>
